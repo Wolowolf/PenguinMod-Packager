@@ -1,11 +1,13 @@
-// PenguinMod Desktop (section 351): bitmap backdrops fitted to the stage (stretch, contain, cover) are resampled
+// PenguinMod Desktop (section 351): bitmap backdrops fitted to the stage (stretch, cover; section 356: also by whole numbers) are resampled
 // once here, with the editor's resampler, to the size they are drawn at, so the game keeps only that copy and
 // needs no resampling code. Not baked: vector backdrops, pixel art (drawn sharp at run time), backdrops at their
 // own size, and ones already at that size. Sharpness: the drawn size times a factor that brings the stage up to
 // the chosen limit (4K: 3840×2160, Full HD: 1920×1080, or the stage itself), never more pixels than the original
-// has, and when growing at most the drawn size. Cover cuts away the parts that never show and becomes stretch.
+// has, and when growing at most the drawn size. Parts past the stage (cover, whole numbers) are cut away and the
+// backdrop becomes a plain stretch: the same scale, since what is left is exactly the stage.
 import {pmResamplePixels} from 'scratch-render/src/pm-resample.js';
 import pmIsPixelArt from 'scratch-render/src/pm-pixel-art.js';
+import pmFitScale from 'scratch-render/src/pm-backdrop-fit.js';
 import sha256 from './sha256';
 
 const LIMITS = {
@@ -53,7 +55,7 @@ export const bakeBackdrops = async (zip, stageWidth, stageHeight, limit) => {
   const replaced = [];
   for (const costume of stage.costumes) {
     const fit = costume.pmFit;
-    if (fit !== 'stretch' && fit !== 'contain' && fit !== 'cover') continue;
+    if (fit !== 'stretch' && fit !== 'cover') continue;
     if (costume.dataFormat !== 'png' && costume.dataFormat !== 'jpg') continue;
     const file = zip.file(costume.md5ext || `${costume.assetId}.${costume.dataFormat}`);
     if (!file) continue;
@@ -70,21 +72,17 @@ export const bakeBackdrops = async (zip, stageWidth, stageHeight, limit) => {
     // stage units, as the editor fits them
     const uw = sw / res;
     const uh = sh / res;
-    let sx = stageWidth / uw;
-    let sy = stageHeight / uh;
-    if (fit === 'contain') sx = sy = Math.min(sx, sy);
-    else if (fit === 'cover') sx = sy = Math.max(sx, sy);
-    let crop = [0, 0, sw, sh];
-    if (fit === 'cover') {
-      const cw = Math.min(sw, stageWidth / sx * res);
-      const ch = Math.min(sh, stageHeight / sy * res);
-      crop = [(sw - cw) / 2, (sh - ch) / 2, cw, ch];
-    }
+    const [sx, sy] = pmFitScale(fit, costume.pmFitWhole === true, uw, uh, stageWidth, stageHeight);
+    // only what shows on the stage
+    const cw = Math.min(sw, stageWidth / sx * res);
+    const ch = Math.min(sh, stageHeight / sy * res);
+    const cut = cw < sw - 0.01 || ch < sh - 0.01; // not rounding errors
+    const crop = cut ? [(sw - cw) / 2, (sh - ch) / 2, cw, ch] : [0, 0, sw, sh];
     const drawnW = crop[2] / res * sx;
     const drawnH = crop[3] / res * sy;
     const tw = Math.max(1, Math.round(Math.min(drawnW * k, Math.max(crop[2], drawnW))));
     const th = Math.max(1, Math.round(Math.min(drawnH * k, Math.max(crop[3], drawnH))));
-    if (fit !== 'cover' && Math.abs(tw - sw) <= 1 && Math.abs(th - sh) <= 1) continue;
+    if (!cut && Math.abs(tw - sw) <= 1 && Math.abs(th - sh) <= 1) continue;
     const result = pmResamplePixels({data: image.data, sw, sh, dw: tw, dh: th, pixelArt: false, crop});
     const type = costume.dataFormat === 'jpg' ? 'image/jpeg' : 'image/png';
     const bytes = await encode(result.data, tw, th, type);
@@ -98,7 +96,8 @@ export const bakeBackdrops = async (zip, stageWidth, stageHeight, limit) => {
     costume.bitmapResolution = 2;
     costume.rotationCenterX = tw / 2;
     costume.rotationCenterY = th / 2;
-    if (fit === 'cover') costume.pmFit = 'stretch';
+    costume.pmFit = 'stretch';
+    delete costume.pmFitWhole;
     changed = true;
   }
   if (!changed) return false;
