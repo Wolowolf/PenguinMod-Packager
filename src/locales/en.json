@@ -65,6 +65,9 @@
     }
   },
   "progress": {
+    "gpuTextures": {
+      "string": "Compressing images for the graphics card ({complete}/{total})"
+    },
     "loadingAssets": {
       "string": "Downloading assets ({complete}/{total})"
     },
@@ -392,6 +395,9 @@
     },
     "backdropBakeStage": {
       "string": "Stage size only (smallest file)"
+    },
+    "gpuTextures": {
+      "string": "Compress large images for the graphics card (less video memory, slight quality loss)"
     },
     "maxTextureDimension": {
       "string": "Increase max vector costume resolution to make large costumes look better. May increase memory use and cause crashes."

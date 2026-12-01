@@ -120,7 +120,8 @@
     $options.projectId !== defaultOptions.projectId ||
     $options.packagedRuntime !== defaultOptions.packagedRuntime ||
     $options.maxTextureDimension !== defaultOptions.maxTextureDimension ||
-    $options.backdropBake !== defaultOptions.backdropBake
+    $options.backdropBake !== defaultOptions.backdropBake ||
+    $options.gpuTextures !== defaultOptions.gpuTextures
   );
 
   const automaticallyCenterCursor = () => {
@@ -173,6 +174,10 @@
         task.setProgressText($_('progress.loadingLargeAsset').replace('{thing}', thing));
       }
       task.setProgress(detail.progress);
+    });
+    packager.addEventListener('gpu-textures', ({detail}) => {
+      task.setProgressText($_('progress.gpuTextures').replace('{complete}', detail.done).replace('{total}', detail.total));
+      task.setProgress(detail.total ? detail.done / detail.total : 1);
     });
     packager.addEventListener('zip-progress', ({detail}) => {
       task.setProgressText($_('progress.compressingProject'));
@@ -624,6 +629,12 @@
           <option value="fhd">{$_('options.backdropBakeFhd')}</option>
           <option value="stage">{$_('options.backdropBakeStage')}</option>
         </select>
+      </label>
+
+      <!-- section 355: large photo-like images as KTX2, only where that is measurably invisible -->
+      <label class="option">
+        <input type="checkbox" bind:checked={$options.gpuTextures}>
+        {$_('options.gpuTextures')}
       </label>
 
       <!-- svelte-ignore a11y-label-has-associated-control -->

@@ -14,6 +14,7 @@ import {Adapter} from './adapter';
 import {removeDefaultFonts, optiCompress} from './compressor';
 import encodeBigString from './encode-big-string';
 import {bakeBackdrops} from './bake-backdrops';
+import {compressTextures, transcoderScript} from './gpu-textures';
 import movedGalleryExtensions from 'scratch-vm/src/extension-support/moved-gallery-extensions.json';
 
 // Desktop fork (section 297): the list monitor's darker edge colour, made with the VM's shared colour toolkit
@@ -1257,7 +1258,19 @@ cd "$(dirname "$0")"
     // section 351: fitted bitmap backdrops keep only their copy resampled for the game's stage
     if (this.project.type === 'sb3' || this.project.type === 'pm') {
       const zip = await (await getJSZip()).loadAsync(this.project.arrayBuffer);
-      if (await bakeBackdrops(zip, this.options.stageWidth, this.options.stageHeight, this.options.backdropBake)) {
+      let changed = await bakeBackdrops(zip, this.options.stageWidth, this.options.stageHeight, this.options.backdropBake);
+      this.ensureNotAborted();
+      // section 355: large photo-like images compressed for the graphics card, when that is invisible
+      if (this.options.gpuTextures) {
+        this.textureReport = await compressTextures(zip, (detail) => {
+          this.dispatchEvent(new CustomEvent('gpu-textures', {detail}));
+        }, () => this.ensureNotAborted());
+        if (this.textureReport.some((r) => r.ktx2Bytes)) {
+          changed = true;
+          this.script += '\n' + await transcoderScript();
+        }
+      }
+      if (changed) {
         this.project = {...this.project, arrayBuffer: await zip.generateAsync({type: 'arraybuffer', compression: 'DEFLATE'})};
       }
       this.ensureNotAborted();
@@ -1854,7 +1867,8 @@ Packager.DEFAULT_OPTIONS = () => ({
     }
   },
   maxTextureDimension: 2048,
-  backdropBake: '4k'
+  backdropBake: '4k',
+  gpuTextures: false
 });
 
 export default Packager;

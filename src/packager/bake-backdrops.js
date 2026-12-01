@@ -14,7 +14,7 @@ const LIMITS = {
   'stage': null
 };
 
-const decode = async bytes => {
+export const decodeImage = async bytes => {
   const bitmap = await createImageBitmap(new Blob([bytes]));
   const canvas = document.createElement('canvas');
   canvas.width = bitmap.width;
@@ -59,7 +59,7 @@ export const bakeBackdrops = async (zip, stageWidth, stageHeight, limit) => {
     if (!file) continue;
     let image;
     try {
-      image = await decode(await file.async('uint8array'));
+      image = await decodeImage(await file.async('uint8array'));
     } catch (e) {
       continue;
     }
