@@ -381,6 +381,18 @@
     "startFullscreen": {
       "string": "Start in fullscreen"
     },
+    "backdropBake": {
+      "string": "Sharpness of scaled backdrops:"
+    },
+    "backdropBake4k": {
+      "string": "Up to 4K screens"
+    },
+    "backdropBakeFhd": {
+      "string": "Up to Full HD screens (smaller file)"
+    },
+    "backdropBakeStage": {
+      "string": "Stage size only (smallest file)"
+    },
     "maxTextureDimension": {
       "string": "Increase max vector costume resolution to make large costumes look better. May increase memory use and cause crashes."
     },

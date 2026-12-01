@@ -13,6 +13,7 @@ import Color from 'scratch-vm/src/util/color';
 import {Adapter} from './adapter';
 import {removeDefaultFonts, optiCompress} from './compressor';
 import encodeBigString from './encode-big-string';
+import {bakeBackdrops} from './bake-backdrops';
 import movedGalleryExtensions from 'scratch-vm/src/extension-support/moved-gallery-extensions.json';
 
 // Desktop fork (section 297): the list monitor's darker edge colour, made with the VM's shared colour toolkit
@@ -1253,6 +1254,14 @@ cd "$(dirname "$0")"
     this.ensureNotAborted();
     await this.loadResources();
     this.ensureNotAborted();
+    // section 351: fitted bitmap backdrops keep only their copy resampled for the game's stage
+    if (this.project.type === 'sb3' || this.project.type === 'pm') {
+      const zip = await (await getJSZip()).loadAsync(this.project.arrayBuffer);
+      if (await bakeBackdrops(zip, this.options.stageWidth, this.options.stageHeight, this.options.backdropBake)) {
+        this.project = {...this.project, arrayBuffer: await zip.generateAsync({type: 'arraybuffer', compression: 'DEFLATE'})};
+      }
+      this.ensureNotAborted();
+    }
     const html = encodeBigString`<!DOCTYPE html>
 <!-- Created with ${WEBSITE} -->
 <html>
@@ -1844,7 +1853,8 @@ Packager.DEFAULT_OPTIONS = () => ({
       y: 0
     }
   },
-  maxTextureDimension: 2048
+  maxTextureDimension: 2048,
+  backdropBake: '4k'
 });
 
 export default Packager;

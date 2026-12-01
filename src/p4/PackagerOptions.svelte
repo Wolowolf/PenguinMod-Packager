@@ -119,7 +119,8 @@
     $options.custom.js !== '' ||
     $options.projectId !== defaultOptions.projectId ||
     $options.packagedRuntime !== defaultOptions.packagedRuntime ||
-    $options.maxTextureDimension !== defaultOptions.maxTextureDimension
+    $options.maxTextureDimension !== defaultOptions.maxTextureDimension ||
+    $options.backdropBake !== defaultOptions.backdropBake
   );
 
   const automaticallyCenterCursor = () => {
@@ -613,6 +614,16 @@
           $options.maxTextureDimension = defaultOptions.maxTextureDimension * (e.target.checked ? 2 : 1);
         }} />
         {$_('options.maxTextureDimension')}
+      </label>
+
+      <!-- section 351: how sharp fitted bitmap backdrops are kept in the game -->
+      <label class="option">
+        {$_('options.backdropBake')}
+        <select bind:value={$options.backdropBake}>
+          <option value="4k">{$_('options.backdropBake4k')}</option>
+          <option value="fhd">{$_('options.backdropBakeFhd')}</option>
+          <option value="stage">{$_('options.backdropBakeStage')}</option>
+        </select>
       </label>
 
       <!-- svelte-ignore a11y-label-has-associated-control -->
