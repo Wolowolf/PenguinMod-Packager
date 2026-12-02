@@ -1,7 +1,7 @@
 PenguinMod Desktop (section 355): tools for "Compress large images for the graphics card".
 Only the packager window loads these; only basis_transcoder.* goes into games that use the option.
 
-basis_encoder.js/.wasm, basis_transcoder.js/.wasm
+basis_encoder.js/.wasm, basis_encoder_threads.js/.wasm (section 358: used when the page is cross-origin isolated), basis_transcoder.js/.wasm
   Basis Universal v2.50 (tag v2_50), webgl/encoder/build and webgl/transcoder/build, unchanged.
   https://github.com/BinomialLLC/basis_universal - Apache License 2.0, Copyright Binomial LLC.
 visdif.js/.wasm

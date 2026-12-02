@@ -47,7 +47,33 @@ const cacheSet = async value => {
     }
 };
 
-// One worker per logical processor, each working on one image.
+// Width x height from a PNG or JPEG header without decoding it (0 when unknown): to start the biggest images first.
+export const headerPixels = bytes => {
+    if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes.length >= 24) {
+        const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        return v.getUint32(16) * v.getUint32(20);
+    }
+    if (bytes[0] === 0xff && bytes[1] === 0xd8) {
+        for (let i = 2; i + 9 < bytes.length;) {
+            if (bytes[i] !== 0xff) return 0;
+            const marker = bytes[i + 1];
+            if (marker === 0xff) {
+                i++;
+                continue;
+            }
+            const length = (bytes[i + 2] << 8) | bytes[i + 3];
+            // SOF0-15 except DHT (c4), JPG (c8) and DAC (cc)
+            if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+                return ((bytes[i + 5] << 8) | bytes[i + 6]) * ((bytes[i + 7] << 8) | bytes[i + 8]);
+            }
+            i += 2 + length;
+        }
+    }
+    return 0;
+};
+
+// One worker per logical processor, each working on one image (the biggest first, so no big image is left
+// running alone at the end).
 const runInWorkers = async (jobs, work) => {
     const count = Math.max(1, Math.min(jobs.length, navigator.hardwareConcurrency || 2));
     let next = 0;
@@ -161,11 +187,20 @@ export const compressTextures = async (zip, progress, ensureNotAborted) => {
     let done = 0;
     const stage = new Set(((project.targets || []).find(x => x.isStage) || {costumes: []}).costumes);
     const base = new URL(BASE, location.href).href;
-    await runInWorkers([...byFile], async ([name, users], getWorker) => {
-        ensureNotAborted();
+    const jobs = [];
+    for (const [name, users] of byFile) {
         const file = zip.file(name);
-        if (!file) return;
-        const bytes = await file.async('uint8array');
+        if (file) jobs.push({name, users, bytes: await file.async('uint8array')});
+    }
+    for (const job of jobs) job.pixels = headerPixels(job.bytes);
+    jobs.sort((a, b) => (b.pixels - a.pixels) || (b.bytes.length - a.bytes.length));
+    // Logical processors are shared out: as many images at once as there are processors, and when there are
+    // fewer images worth encoding than processors, each gets the rest as Basis encoder threads (section 358).
+    const cores = navigator.hardwareConcurrency || 2;
+    const big = jobs.filter(job => !job.pixels || job.pixels >= MIN_PIXELS).length;
+    const threads = Math.max(1, Math.floor(cores / Math.max(1, Math.min(big, cores))));
+    await runInWorkers(jobs, async ({name, users, bytes}, getWorker) => {
+        ensureNotAborted();
         let image;
         try {
             image = await decodeImage(bytes);
@@ -185,10 +220,10 @@ export const compressTextures = async (zip, progress, ensureNotAborted) => {
             report.cached = !!result;
             if (!result) {
                 result = await askWorker(getWorker(), {
-                    id: name, base, rgba, width: image.width, height: image.height, originalBytes: bytes.length, mips
+                    id: name, base, threads, rgba, width: image.width, height: image.height, originalBytes: bytes.length, mips
                 }, [rgba.buffer]);
                 result = {id, ktx2: result.ktx2, attempt: result.attempt, formats: result.formats,
-                    reason: result.reason, tries: result.tries.map(x => ({attempt: x.attempt, bytes: x.bytes,
+                    reason: result.reason, tries: result.tries.map(x => ({attempt: x.attempt, bytes: x.bytes, encodeMs: x.encodeMs, checkMs: x.checkMs,
                         targets: x.targets.map(y => `${y.target}: ${y.pass ? 'pass' : y.reason}`)}))};
                 await cacheSet(result);
             }

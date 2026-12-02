@@ -22,6 +22,7 @@ export const ETC1S_ATTEMPT = {label: 'ETC1S', etc1s: true};
 const encodeOnce = (basis, pm, w, h, attempt, mips) => {
     const enc = new basis.BasisEncoder();
     try {
+        if (basis.pmThreads > 1) enc.controlThreading(true, basis.pmThreads - 1);
         enc.setCreateKTX2File(true);
         enc.setSliceSourceImage(0, pm, w, h, basis.ldr_image_type.cRGBA32.value);
         enc.setCheckForAlpha(true);
@@ -79,13 +80,16 @@ export const compressImage = async (basis, tools, rgba, w, h, originalBytes, mip
     const pm = premultiply(rgba);
     const tries = [];
     const attempt = async a => {
+        const started = performance.now();
         const ktx2 = encodeOnce(basis, pm, w, h, a, mips);
-        const t = {attempt: a.label, bytes: ktx2.length, targets: []};
+        const encoded = performance.now();
+        const t = {attempt: a.label, bytes: ktx2.length, targets: [], encodeMs: Math.round(encoded - started)};
         tries.push(t);
         for (const target of TARGETS) {
             const r = await checkPair(tools, pm, decodeTarget(basis, ktx2, w, h, target), w, h);
             t.targets.push({target: target.name, ...r});
         }
+        t.checkMs = Math.round(performance.now() - encoded);
         return {ktx2, attempt: a.label, formats: t.targets.filter(x => x.pass).map(x => x.target)};
     };
     let best = await attempt(UASTC_FIRST);

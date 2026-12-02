@@ -193,7 +193,14 @@ const makeWebsite = () => ({
     new CopyWebpackPlugin({
       patterns: [
         {
-          from: 'static'
+          from: 'static',
+          globOptions: {ignore: ['**/gpu-textures/basis_encoder_threads.js']}
+        },
+        // copied as it is: minifying renames the thread pool size that tools.js sets (section 358)
+        {
+          from: 'static/gpu-textures/basis_encoder_threads.js',
+          to: 'gpu-textures',
+          info: {minimized: true}
         }
       ]
     }),

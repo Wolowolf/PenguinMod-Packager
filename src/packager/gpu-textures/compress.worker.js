@@ -4,9 +4,9 @@ import {compressImage} from './encode';
 
 let tools = null;
 self.onmessage = async ({data}) => {
-    const {id, base, rgba, width, height, originalBytes, mips} = data;
+    const {id, base, threads, rgba, width, height, originalBytes, mips} = data;
     try {
-        if (!tools) tools = loadTools(base);
+        if (!tools) tools = loadTools(base, threads);
         const {basis, metrics} = await tools;
         const result = await compressImage(basis, metrics, rgba, width, height, originalBytes, mips);
         self.postMessage({id, result}, result.ktx2 ? [result.ktx2.buffer] : []);
