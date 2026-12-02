@@ -1,5 +1,6 @@
 <script>
   import {onDestroy} from 'svelte';
+  import {warmTextures, pauseWarmTextures} from '../packager/gpu-textures';
   import {_} from '../locales/';
   import {slide, fade} from 'svelte/transition';
   import Section from './Section.svelte';
@@ -57,6 +58,32 @@
   defaultOptions.app.packageName = Packager.getDefaultPackageNameFromFileName(projectData.title);
   defaultOptions.app.windowTitle = Packager.getWindowTitleFromFileName(projectData.title);
   const options = writablePersistentStore(`PackagerOptions.${projectData.uniqueId}`, defaultOptions);
+
+  // section 359: with "Compress large images" on, the images are compressed in the background from the moment
+  // the packager has the project, so Package finds most of them done. Restarted (after a second of quiet) when
+  // an option that changes their pixels changes; stopped when the option is turned off or this project is left.
+  // It only starts new images while this window has the focus.
+  let warmTimer = null;
+  const scheduleWarm = (on, stageWidth, stageHeight, backdropBake) => {
+    clearTimeout(warmTimer);
+    const project = projectData.project;
+    const usable = on && project && (project.type === 'sb3' || project.type === 'pm');
+    warmTimer = setTimeout(() => {
+      warmTextures(usable ? project.arrayBuffer : null, {stageWidth, stageHeight, backdropBake});
+    }, usable ? 1000 : 0);
+  };
+  $: scheduleWarm($options.gpuTextures, $options.stageWidth, $options.stageHeight, $options.backdropBake);
+  const warmFocus = () => pauseWarmTextures(false);
+  const warmBlur = () => pauseWarmTextures(true);
+  window.addEventListener('focus', warmFocus);
+  window.addEventListener('blur', warmBlur);
+  pauseWarmTextures(!document.hasFocus());
+  onDestroy(() => {
+    clearTimeout(warmTimer);
+    window.removeEventListener('focus', warmFocus);
+    window.removeEventListener('blur', warmBlur);
+    warmTextures(null);
+  });
 
   // Remembered or imported options may hold values for the removed runtime options: they always
   // become the defaults, and the stage size always becomes the project's (Section 68).
