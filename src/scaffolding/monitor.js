@@ -72,8 +72,6 @@ class Monitor {
     } else if (this.opcode === 'sound_getEffectValue') {
       const effect = this.params.EFFECT.toLowerCase();
       label = this.parent.getMessage(`var-${effect}-sound-effect`) || this.parent.getMessage("var-sound-effect");
-    } else if (this.opcode === 'control_get_counter') {
-      label = this.parent.getMessage('var-get_counter');
     } else if (this.opcode === 'sensing_answer') {
       label = this.parent.getMessage('var-answer');
     } else if (this.opcode === 'sensing_mousedown') {
@@ -88,8 +86,6 @@ class Monitor {
       label = this.parent.getMessage('var-loudness');
     } else if (this.opcode === 'sensing_timer') {
       label = this.parent.getMessage('var-timer');
-    } else if (this.opcode === 'sensing_dayssince2000') {
-      label = this.parent.getMessage('var-dayssince2000');
     } else if (this.opcode === 'sensing_getclipboard') {
       label = this.parent.getMessage('var-getclipboard');
     } else if (this.opcode === 'sensing_getdragmode') {
