@@ -48,9 +48,9 @@ export default {
     estimatedSize: 90856612
   },
   'electron-win64': {
-    src: externalFile('electron-v44.6.0-win32-x64.zip'),
-    sha256: '88ea15d65c4df8360270b8ac9b497d170fcc05b5517b483aa9bf471525703b1f',
-    estimatedSize: 161301139
+    src: externalFile('electron-v44.12.0-win32-x64.zip'),
+    sha256: 'fd3a93bfa68c748eceffe89bec7abf23894723b61e6c41c043a521cc6bbf1d6b',
+    estimatedSize: 161693292
   },
   'electron-win-arm': {
     src: externalFile('electron-v22.3.27-win32-arm64.zip'),
