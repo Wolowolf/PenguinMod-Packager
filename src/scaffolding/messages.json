@@ -18,6 +18,8 @@
   "var-loudness": "loudness",
   "var-loud": "loud?",
   "var-timer": "timer",
+  "var-deltatime": "delta time",
+  "var-fps": "fps",
   "var-loggedin": "logged in?",
   "var-volume": "volume",
   "var-year": "year",

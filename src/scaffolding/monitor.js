@@ -86,6 +86,10 @@ class Monitor {
       label = this.parent.getMessage('var-loudness');
     } else if (this.opcode === 'sensing_timer') {
       label = this.parent.getMessage('var-timer');
+    } else if (this.opcode === 'sensing_deltatime') {
+      label = this.parent.getMessage('var-deltatime');
+    } else if (this.opcode === 'sensing_fps') {
+      label = this.parent.getMessage('var-fps');
     } else if (this.opcode === 'sensing_getclipboard') {
       label = this.parent.getMessage('var-getclipboard');
     } else if (this.opcode === 'sensing_getdragmode') {
