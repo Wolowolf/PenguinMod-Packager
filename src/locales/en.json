@@ -93,6 +93,9 @@
     "turbo": {
       "string": "Turbo Mode"
     },
+    "protectProject": {
+      "string": "Protect project (the download contains no project that opens in the editor)"
+    },
     "closeWhenStopped": {
       "string": "Close window when project stops",
       "context": "Option to close the window containing the packaged project when all the scripts within a project have stopped running."

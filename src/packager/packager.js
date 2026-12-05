@@ -15,6 +15,7 @@ import {removeDefaultFonts, optiCompress} from './compressor';
 import encodeBigString from './encode-big-string';
 import {bakeBackdrops} from './bake-backdrops';
 import {compressTextures, transcoderScript} from './gpu-textures';
+import {scrambleProject, makeProjectKey, PROTECTED_PROJECT_FILE, electronDebugGuard} from './protect-project';
 import movedGalleryExtensions from 'scratch-vm/src/extension-support/moved-gallery-extensions.json';
 
 // Desktop fork (section 297): the list monitor's darker edge colour, made with the VM's shared colour toolkit
@@ -564,7 +565,7 @@ cd "$(dirname "$0")"
     const mainJS = `'use strict';
 const {app, BrowserWindow, Menu, shell, screen, dialog, ipcMain} = require('electron');
 const path = require('path');
-
+${this.projectKey ? electronDebugGuard : ''}
 const isWindows = process.platform === 'win32';
 const isMac = process.platform === 'darwin';
 const isLinux = process.platform === 'linux';
@@ -605,6 +606,7 @@ const createWindow = (windowOptions) => {
       contextIsolation: true,
       nodeIntegration: false,
       preload: path.join(__dirname, 'electron-preload.js'),
+      devTools: ${!this.projectKey},
       // Keep running at full speed when the window is covered or minimised.
       backgroundThrottling: false,
     },
@@ -1039,7 +1041,12 @@ cd "$(dirname "$0")"
       }`;
     } else {
       let src;
-      if (this.project.type === 'blob' || this.options.target === 'zip-one-asset') {
+      if (this.projectKey) {
+        isZip = this.project.type !== 'blob';
+        src = './' + PROTECTED_PROJECT_FILE;
+        storageProgressStart = PROGRESS_FETCHED_COMPRESSED;
+        storageProgressEnd = PROGRESS_EXTRACTED_COMPRESSED;
+      } else if (this.project.type === 'blob' || this.options.target === 'zip-one-asset') {
         isZip = this.project.type !== 'blob';
         src = './project.zip';
         storageProgressStart = PROGRESS_FETCHED_COMPRESSED;
@@ -1071,6 +1078,10 @@ cd "$(dirname "$0")"
         xhr.open('GET', ${JSON.stringify(src)});
         xhr.send();
       })`;
+    }
+
+    if (this.projectKey) {
+      getProjectDataFunction = `() => (${getProjectDataFunction})().then((data) => (${scrambleProject})(data instanceof Uint8Array ? data : new Uint8Array(data), ${JSON.stringify(this.projectKey)}))`;
     }
 
     result.push(`
@@ -1274,6 +1285,11 @@ cd "$(dirname "$0")"
         this.project = {...this.project, arrayBuffer: await zip.generateAsync({type: 'arraybuffer', compression: 'DEFLATE'})};
       }
       this.ensureNotAborted();
+    }
+    // section 399: the game carries the project scrambled (protect-project.js)
+    if (this.options.protectProject) {
+      this.projectKey = makeProjectKey();
+      this.project = {...this.project, arrayBuffer: scrambleProject(new Uint8Array(this.project.arrayBuffer.slice(0)), this.projectKey).buffer};
     }
     const html = encodeBigString`<!DOCTYPE html>
 <!-- Created with ${WEBSITE} -->
@@ -1706,7 +1722,10 @@ cd "$(dirname "$0")"
 
     if (this.options.target !== 'html') {
       let zip;
-      if (this.project.type === 'sb3' || this.project.type === 'pm' && this.options.target !== 'zip-one-asset') {
+      if (this.projectKey) {
+        zip = new (await getJSZip());
+        zip.file(PROTECTED_PROJECT_FILE, this.project.arrayBuffer);
+      } else if ((this.project.type === 'sb3' || this.project.type === 'pm') && this.options.target !== 'zip-one-asset') {
         zip = await (await getJSZip()).loadAsync(this.project.arrayBuffer);
         for (const file of Object.keys(zip.files)) {
           zip.files[`assets/${file}`] = zip.files[file];
@@ -1868,7 +1887,8 @@ Packager.DEFAULT_OPTIONS = () => ({
   },
   maxTextureDimension: 2048,
   backdropBake: '4k',
-  gpuTextures: false
+  gpuTextures: false,
+  protectProject: true
 });
 
 export default Packager;

@@ -378,7 +378,8 @@
     resetOptions([
       'turbo',
       'closeWhenStopped',
-      'askBeforeClosing'
+      'askBeforeClosing',
+      'protectProject'
     ]);
   }}
 >
@@ -397,6 +398,11 @@
     <label class="option">
       <input type="checkbox" bind:checked={$options.askBeforeClosing}>
       {$_('options.askBeforeClosing')}
+    </label>
+    <!-- section 399: the download carries the project scrambled -->
+    <label class="option">
+      <input type="checkbox" bind:checked={$options.protectProject}>
+      {$_('options.protectProject')}
     </label>
   </div>
 </Section>
