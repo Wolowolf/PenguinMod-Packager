@@ -201,6 +201,9 @@
       }
       task.setProgress(detail.progress);
     });
+    packager.addEventListener('compile-scripts', () => {
+      task.setProgressText($_('progress.compilingScripts'));
+    });
     packager.addEventListener('gpu-textures', ({detail}) => {
       task.setProgressText($_('progress.gpuTextures').replace('{complete}', detail.done).replace('{total}', detail.total));
       task.setProgress(detail.total ? detail.done / detail.total : 1);

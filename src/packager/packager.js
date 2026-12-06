@@ -17,6 +17,7 @@ import {bakeBackdrops} from './bake-backdrops';
 import {compressTextures, transcoderScript} from './gpu-textures';
 import {scrambleProject, makeProjectKey, PROTECTED_PROJECT_FILE, electronDebugGuard} from './protect-project';
 import renameNames from './rename-names';
+import {ensureTargetIds, applyCompiledTable} from './compiled-export';
 import movedGalleryExtensions from 'scratch-vm/src/extension-support/moved-gallery-extensions.json';
 
 // Desktop fork (section 297): the list monitor's darker edge colour, made with the VM's shared colour toolkit
@@ -1256,6 +1257,100 @@ cd "$(dirname "$0")"
     dispatchProgress(1);
   }
 
+  // The game's scaffolding and engine, made the same way for the game and for compileScripts (section 404).
+  generateScaffoldingSetup () {
+    return `const scaffolding = new Scaffolding.Scaffolding();
+      scaffolding.width = ${this.options.stageWidth};
+      scaffolding.height = ${this.options.stageHeight};
+      scaffolding.resizeMode = ${JSON.stringify(this.options.resizeMode)};
+      scaffolding.editableLists = ${this.options.monitors.editableLists};
+      scaffolding.usePackagedRuntime = ${this.options.packagedRuntime};
+      scaffolding.setup();
+      scaffolding.appendTo(appElement);
+
+      const vm = scaffolding.vm;
+      window.scaffolding = scaffolding;
+      window.vm = scaffolding.vm;
+      window.Scratch = {
+        vm,
+        renderer: vm.renderer,
+        audioEngine: vm.runtime.audioEngine,
+        bitmapAdapter: vm.runtime.v2BitmapAdapter,
+        videoProvider: vm.runtime.ioDevices.video.provider
+      };
+
+      vm.runtime.isPackagedProject = true;`;
+  }
+
+  // The engine's settings, which the compiled scripts depend on (section 404: compileScripts uses the same).
+  generateVmOptions () {
+    return `vm.setTurboMode(${this.options.turbo});
+      if (vm.setInterpolation) vm.setInterpolation(${this.options.interpolation});
+      if (vm.setFramerate) vm.setFramerate(${this.options.framerate});
+      if (vm.setRuntimeOptions) vm.setRuntimeOptions({
+        fencing: ${this.options.fencing},
+        miscLimits: ${this.options.miscLimits},
+        maxClones: ${this.options.maxClones},
+        dangerousOptimizations: ${this.options.dangerousOptimizations}
+      });
+      if (vm.setCompilerOptions) vm.setCompilerOptions({
+        warpTimer: ${this.options.compiler.warpTimer}
+      });
+      if (vm.renderer.setMaxTextureDimension) vm.renderer.setMaxTextureDimension(${this.options.maxTextureDimension});
+      ${this.options.penguinmod.permissionManager.enabled ? 'vm.runtime.isProjectPermissionManagerDisabled = false;' : `vm.runtime.isProjectPermissionManagerDisabled = true;`}
+      ${this.options.penguinmod.permissionManager.unsandboxedJavascript ? `vm.runtime.extensionRuntimeOptions.javascriptUnsandboxed = true;` : ''}`;
+  }
+
+  // Section 404: loads the project in a hidden frame running the game's own script and settings, and returns the
+  // engine's compiled table (compiled-export.js) or {readers} when the project needs its blocks.
+  async compileScripts (projectArrayBuffer) {
+    if (typeof document === 'undefined') return {readers: ['no page to compile in']};
+    this.dispatchEvent(new CustomEvent('compile-scripts'));
+    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><div id="app"></div>
+<script>${this.script}</script>
+<script>
+(async () => {
+  const appElement = document.getElementById('app');
+  ${this.generateScaffoldingSetup()}
+  ${this.generateVmOptions()}
+  // nothing here asks the player for permission (the project is only loaded, never started)
+  vm.runtime.isProjectPermissionManagerDisabled = true;
+  const data = await new Promise((resolve) => {
+    window.addEventListener('message', (e) => resolve(e.data), {once: true});
+    parent.postMessage({pmCompile: 'ready'}, '*');
+  });
+  await scaffolding.loadProject(data);
+  parent.postMessage({pmCompile: 'done', table: vm.runtime.pmMakeCompiledTable()}, '*');
+})().catch((e) => parent.postMessage({pmCompile: 'error', error: String(e && e.stack || e)}, '*'));
+</scr` + `ipt>
+</body></html>`;
+    const url = URL.createObjectURL(new Blob([html], {type: 'text/html'}));
+    const frame = document.createElement('iframe');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.cssText = 'position: fixed; left: -10000px; top: 0; width: 480px; height: 360px; border: 0; visibility: hidden;';
+    let onMessage;
+    let timer;
+    try {
+      return await new Promise((resolve, reject) => {
+        timer = setTimeout(() => reject(new Error('compiling the scripts took too long')), 180000);
+        onMessage = (e) => {
+          if (e.source !== frame.contentWindow || !e.data || !e.data.pmCompile) return;
+          if (e.data.pmCompile === 'ready') frame.contentWindow.postMessage(projectArrayBuffer, '*', [projectArrayBuffer]);
+          else if (e.data.pmCompile === 'done') resolve(e.data.table);
+          else reject(new Error(e.data.error));
+        };
+        window.addEventListener('message', onMessage);
+        frame.src = url;
+        document.body.appendChild(frame);
+      });
+    } finally {
+      clearTimeout(timer);
+      window.removeEventListener('message', onMessage);
+      frame.remove();
+      URL.revokeObjectURL(url);
+    }
+  }
+
   async package () {
     if (!Adapter) {
       throw new Error('Missing adapter');
@@ -1295,6 +1390,19 @@ cd "$(dirname "$0")"
       if (file) {
         const projectData = JSON.parse(await file.async('string'));
         renameNames(projectData);
+        // section 404: compiled by the game's own engine; the game then carries the code and no blocks
+        ensureTargetIds(projectData);
+        zip.file('project.json', JSON.stringify(projectData));
+        let table;
+        try {
+          table = await this.compileScripts(await zip.generateAsync({type: 'arraybuffer'}));
+        } catch (e) {
+          console.warn('Protect project: the scripts could not be compiled; the blocks are kept', e);
+          table = {readers: ['not compiled: ' + e]};
+        }
+        this.ensureNotAborted();
+        this.compiledReport = applyCompiledTable(projectData, table);
+        if (!this.compiledReport.compiled) console.warn('Protect project: the blocks are kept:', this.compiledReport.kept.join('; '));
         zip.file('project.json', JSON.stringify(projectData));
         this.project = {...this.project, arrayBuffer: await zip.generateAsync({type: 'arraybuffer', compression: 'DEFLATE'})};
       }
@@ -1518,27 +1626,7 @@ cd "$(dirname "$0")"
     try {
       setProgress(${PROGRESS_LOADED_SCRIPTS});
 
-      const scaffolding = new Scaffolding.Scaffolding();
-      scaffolding.width = ${this.options.stageWidth};
-      scaffolding.height = ${this.options.stageHeight};
-      scaffolding.resizeMode = ${JSON.stringify(this.options.resizeMode)};
-      scaffolding.editableLists = ${this.options.monitors.editableLists};
-      scaffolding.usePackagedRuntime = ${this.options.packagedRuntime};
-      scaffolding.setup();
-      scaffolding.appendTo(appElement);
-
-      const vm = scaffolding.vm;
-      window.scaffolding = scaffolding;
-      window.vm = scaffolding.vm;
-      window.Scratch = {
-        vm,
-        renderer: vm.renderer,
-        audioEngine: vm.runtime.audioEngine,
-        bitmapAdapter: vm.runtime.v2BitmapAdapter,
-        videoProvider: vm.runtime.ioDevices.video.provider
-      };
-
-      vm.runtime.isPackagedProject = true;
+      ${this.generateScaffoldingSetup()}
       scaffolding.setUsername(${JSON.stringify(this.options.username)}.replace(/#/g, () => Math.floor(Math.random() * 10)));
       scaffolding.setAccentColor(${JSON.stringify(this.options.appearance.accent)});
 
@@ -1644,19 +1732,7 @@ cd "$(dirname "$0")"
         }
       }` : ''}
 
-      vm.setTurboMode(${this.options.turbo});
-      if (vm.setInterpolation) vm.setInterpolation(${this.options.interpolation});
-      if (vm.setFramerate) vm.setFramerate(${this.options.framerate});
-      if (vm.setRuntimeOptions) vm.setRuntimeOptions({
-        fencing: ${this.options.fencing},
-        miscLimits: ${this.options.miscLimits},
-        maxClones: ${this.options.maxClones},
-        dangerousOptimizations: ${this.options.dangerousOptimizations}
-      });
-      if (vm.setCompilerOptions) vm.setCompilerOptions({
-        warpTimer: ${this.options.compiler.warpTimer}
-      });
-      if (vm.renderer.setMaxTextureDimension) vm.renderer.setMaxTextureDimension(${this.options.maxTextureDimension});
+      ${this.generateVmOptions()}
 
       if (typeof ScaffoldingAddons !== 'undefined') {
         ScaffoldingAddons.run(scaffolding, ${JSON.stringify(this.getAddonOptions())});
@@ -1674,8 +1750,6 @@ cd "$(dirname "$0")"
           window.close();
         }
       });` : ''}
-      ${this.options.penguinmod.permissionManager.enabled ? 'vm.runtime.isProjectPermissionManagerDisabled = false;' : `vm.runtime.isProjectPermissionManagerDisabled = true;`}
-      ${this.options.penguinmod.permissionManager.unsandboxedJavascript ? `vm.runtime.extensionRuntimeOptions.javascriptUnsandboxed = true;` : ''}
 
       ${this.options.target.startsWith('nwjs-') ? `
       if (typeof nw !== 'undefined') {
