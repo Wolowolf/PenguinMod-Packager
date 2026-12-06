@@ -94,7 +94,7 @@
       "string": "Turbo Mode"
     },
     "protectProject": {
-      "string": "Protect project (the download contains no project that opens in the editor)"
+      "string": "Protect project (the download contains no project that opens in the editor; custom block and variable names are replaced)"
     },
     "closeWhenStopped": {
       "string": "Close window when project stops",

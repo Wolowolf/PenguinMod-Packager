@@ -16,6 +16,7 @@ import encodeBigString from './encode-big-string';
 import {bakeBackdrops} from './bake-backdrops';
 import {compressTextures, transcoderScript} from './gpu-textures';
 import {scrambleProject, makeProjectKey, PROTECTED_PROJECT_FILE, electronDebugGuard} from './protect-project';
+import renameNames from './rename-names';
 import movedGalleryExtensions from 'scratch-vm/src/extension-support/moved-gallery-extensions.json';
 
 // Desktop fork (section 297): the list monitor's darker edge colour, made with the VM's shared colour toolkit
@@ -1282,6 +1283,19 @@ cd "$(dirname "$0")"
         }
       }
       if (changed) {
+        this.project = {...this.project, arrayBuffer: await zip.generateAsync({type: 'arraybuffer', compression: 'DEFLATE'})};
+      }
+      this.ensureNotAborted();
+    }
+    // section 400: custom block, argument and variable names replaced by meaningless ones (rename-names.js)
+    const bytes = new Uint8Array(this.project.arrayBuffer);
+    if (this.options.protectProject && bytes[0] === 0x50 && bytes[1] === 0x4b) {
+      const zip = await (await getJSZip()).loadAsync(this.project.arrayBuffer);
+      const file = zip.file('project.json');
+      if (file) {
+        const projectData = JSON.parse(await file.async('string'));
+        renameNames(projectData);
+        zip.file('project.json', JSON.stringify(projectData));
         this.project = {...this.project, arrayBuffer: await zip.generateAsync({type: 'arraybuffer', compression: 'DEFLATE'})};
       }
       this.ensureNotAborted();
