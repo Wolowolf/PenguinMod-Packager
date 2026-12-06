@@ -140,7 +140,6 @@
   const otherEnvironmentsInitiallyOpen = $options.target === 'zip-one-asset';
 
   const advancedOptionsInitiallyOpen = (
-    $options.compiler.enabled !== defaultOptions.compiler.enabled ||
     $options.compiler.warpTimer !== defaultOptions.compiler.warpTimer ||
     $options.custom.css !== '' ||
     $options.custom.js !== '' ||
@@ -614,12 +613,6 @@
     <details open={advancedOptionsInitiallyOpen}>
       <summary>{$_('options.advancedSummary')}</summary>
 
-      <div class="option" style="display:none">
-        <label>
-          <input type="checkbox" bind:checked={$options.compiler.enabled}>
-          {$_('options.enableCompiler')}
-        </label>
-      </div>
       <div class="option">
         <label>
           <input type="checkbox" bind:checked={$options.compiler.warpTimer}>

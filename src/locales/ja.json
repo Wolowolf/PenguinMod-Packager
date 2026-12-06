@@ -50,7 +50,6 @@
         "customJS": "カスタム JS(何をするのか分からない場合は変更しないでください)",
         "downloadsWillAppearHere": "ダウンロードでここに表示する",
         "editableLists": "編集できるリスト",
-        "enableCompiler": "コンパイラを有効にする",
         "environment": "環境",
         "export": "設定を書き出す",
         "foregroundColor": "主な色(読み込みの進捗バー、アイコンや文字の一部)",

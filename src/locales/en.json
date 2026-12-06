@@ -282,9 +282,6 @@
     "implicitCloudHint": {
       "string": "Tip: Any variable with a name starting with \"{cloud}\" will be converted to a cloud variable regardless of whether it was marked as one."
     },
-    "enableCompiler": {
-      "string": "Enable Compiler"
-    },
     "warpTimer": {
       "string": "Warp Timer"
     },

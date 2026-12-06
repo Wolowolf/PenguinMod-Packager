@@ -1654,7 +1654,6 @@ cd "$(dirname "$0")"
         dangerousOptimizations: ${this.options.dangerousOptimizations}
       });
       if (vm.setCompilerOptions) vm.setCompilerOptions({
-        enabled: true,
         warpTimer: ${this.options.compiler.warpTimer}
       });
       if (vm.renderer.setMaxTextureDimension) vm.renderer.setMaxTextureDimension(${this.options.maxTextureDimension});
@@ -1873,7 +1872,6 @@ Packager.DEFAULT_OPTIONS = () => ({
     },
   },
   compiler: {
-    enabled: true,
     warpTimer: false
   },
   packagedRuntime: true,

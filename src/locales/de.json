@@ -50,7 +50,6 @@
         "customJS": "Benutzerdefiniertes JS (Nur ändern, wenn man weiß, was man tut!)",
         "downloadsWillAppearHere": "Downloads weren hier erscheinen",
         "editableLists": "Bearbeitbare Listen",
-        "enableCompiler": "Compiler einschalten",
         "environment": "Umgebung",
         "export": "Exportiere die Einstellungen",
         "foregroundColor": "Farbe im Vordergrund (Ladebalken, manche Symbole und Texte)",

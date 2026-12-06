@@ -35,7 +35,6 @@
         "customExtensions": "Egyéni kiegészítők (egy URL soronként)",
         "customJS": "Egyéni JS (Ne változtasd meg, ha nem tudod, hogy mit csinálsz!)",
         "editableLists": "Szerkeszthető listák",
-        "enableCompiler": "Fordítóprogram bekapcsolása",
         "environment": "Környezet",
         "foregroundColor": "Előtér színe (haladásmutató sáv, néhány ikon, egyes szövegek is)",
         "gamepad": "USB vagy Bluetooth gamepad/kontrollerek támogatása",

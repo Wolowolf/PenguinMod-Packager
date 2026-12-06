@@ -50,7 +50,6 @@
         "customJS": "사용자 지정 자바스크립트 파일 (이 기능에 대해 모르는 경우 변경하지 마세요!)",
         "downloadsWillAppearHere": "다운로드는 여기에 표시됩니다",
         "editableLists": "리스트를 직접 수정 가능하도록 하기",
-        "enableCompiler": "컴파일러 켜기",
         "environment": "환경",
         "export": "설정 내보내기",
         "foregroundColor": "전경색 (진행 표시줄, 몇몇 아이콘, 몇몇 글자)",

@@ -50,7 +50,6 @@
         "customJS": "Anpassad JS (Ändra inte om du inte vet vad du gör)",
         "downloadsWillAppearHere": "Nedladdningar visas här",
         "editableLists": "Redigerbara listor",
-        "enableCompiler": "Aktivera kompilatorn",
         "environment": "Miljö",
         "export": "Exportera Inställningar",
         "foregroundColor": "Förgrundsfärg (förloppsindikator, ikoner, text)",

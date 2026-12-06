@@ -37,7 +37,6 @@
         "customJS": "自訂 JS（如果你不知道你在做什麼，千萬別更改它！）",
         "downloadsWillAppearHere": "這裡會顯示下載連結",
         "editableLists": "可編輯鏈表",
-        "enableCompiler": "編譯器",
         "environment": "封裝選項",
         "foregroundColor": "前景色（進度條、某些圖示和文字等）",
         "gamepad": "支援 USB 或藍牙遊戲手把",

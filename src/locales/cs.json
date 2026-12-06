@@ -34,7 +34,6 @@
         "customExtensions": "Vlastní rozšíření (jeden odkaz na řádek)",
         "customJS": "Vlastní JS (Neměňte, pokud nevíte co děláte!)",
         "downloadsWillAppearHere": "Stažené soubory se ukážou zde",
-        "enableCompiler": "Aktivovat kompilátor",
         "environment": "Prostředí",
         "foregroundColor": "Barva popředí (průběh, některé ikony, některé texty)",
         "gamepad": "Podporovat USB nebo Bluetooth ovladače",

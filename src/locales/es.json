@@ -50,7 +50,6 @@
         "customJS": "JS Personalizado (¡No cambie esto si no sabe lo que esta haciendo!)",
         "downloadsWillAppearHere": "Las descargas aparecerán aquí",
         "editableLists": "Listas editables",
-        "enableCompiler": "Activar Compilador",
         "environment": "Entorno",
         "export": "Exportar Configuraciones",
         "foregroundColor": "Color en primer plano (barra de progreso, algunos íconos, algunos textos)",

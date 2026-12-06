@@ -50,7 +50,6 @@
         "customJS": "自定义 JS（如果你不确定你在做什么，别动它）",
         "downloadsWillAppearHere": "下载进度将显示在这里",
         "editableLists": "允许编辑列表",
-        "enableCompiler": "使用编译",
         "environment": "运行环境",
         "export": "导出设置",
         "foregroundColor": "前景色（进度栏、一些图标、一些文本）",
