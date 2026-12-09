@@ -3,8 +3,9 @@
 // scaffolding script and settings as the game) and asks it for the compiled table (scratch-vm
 // src/compiler/compiled-table.js: every hat script and monitor, by target id). applyCompiledTable then empties every
 // target's blocks and puts the table into project.json as `pmCompiled`; the game's engine takes its scripts from
-// there instead of compiling. A project whose blocks are read while it runs (the engine lists why, `readers`), or
-// that could not be compiled here, keeps its blocks (still scrambled and renamed, as before).
+// there instead of compiling (section 405: also what extensions read of their blocks while running, so every project
+// can go without blocks). Only a project that could not be compiled here (`{error}`) keeps its blocks (still scrambled
+// and renamed, as before).
 // Plain functions without imports: the bench (PenguinMod-test\bench\protect-study.mjs --table) runs this file too.
 
 // Every target gets an id of its own (the table is keyed by it); projects saved by the editor already have one.
@@ -29,7 +30,7 @@ export const ensureTargetIds = (projectData) => {
 // Puts the compiled table into the project and removes its blocks. Returns what was done, for the report.
 export const applyCompiledTable = (projectData, table) => {
   if (!table || table.v !== 1) {
-    return {compiled: false, kept: table && table.readers ? table.readers : ['not compiled']};
+    return {compiled: false, kept: [table && table.error ? table.error : 'not compiled']};
   }
   let scripts = 0;
   let failed = 0;

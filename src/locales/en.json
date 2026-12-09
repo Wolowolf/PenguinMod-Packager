@@ -97,7 +97,7 @@
       "string": "Turbo Mode"
     },
     "protectProject": {
-      "string": "Protect project (the download contains no project that opens in the editor: scripts are compiled and carry no blocks, custom block and variable names are replaced; projects using Extra Controls, My Blocks Plus, Dictation, Text to Speech, face sensing, \"as new broadcast\", \"force run\" or \"when I receive (reporter)\" keep their blocks, scrambled)"
+      "string": "Protect project (the download contains no project that opens in the editor: scripts are compiled and carry no blocks, custom block and variable names are replaced)"
     },
     "closeWhenStopped": {
       "string": "Close window when project stops",

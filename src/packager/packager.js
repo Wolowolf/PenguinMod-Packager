@@ -1302,9 +1302,9 @@ cd "$(dirname "$0")"
   }
 
   // Section 404: loads the project in a hidden frame running the game's own script and settings, and returns the
-  // engine's compiled table (compiled-export.js) or {readers} when the project needs its blocks.
+  // engine's compiled table (compiled-export.js), or {error} when it could not.
   async compileScripts (projectArrayBuffer) {
-    if (typeof document === 'undefined') return {readers: ['no page to compile in']};
+    if (typeof document === 'undefined') return {error: 'no page to compile in'};
     this.dispatchEvent(new CustomEvent('compile-scripts'));
     const html = `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><div id="app"></div>
 <script>${this.script}</script>
@@ -1398,7 +1398,7 @@ cd "$(dirname "$0")"
           table = await this.compileScripts(await zip.generateAsync({type: 'arraybuffer'}));
         } catch (e) {
           console.warn('Protect project: the scripts could not be compiled; the blocks are kept', e);
-          table = {readers: ['not compiled: ' + e]};
+          table = {error: 'not compiled: ' + e};
         }
         this.ensureNotAborted();
         this.compiledReport = applyCompiledTable(projectData, table);
