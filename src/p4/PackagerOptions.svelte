@@ -401,7 +401,7 @@
       <input type="checkbox" bind:checked={$options.askBeforeClosing}>
       {$_('options.askBeforeClosing')}
     </label>
-    <!-- section 399: the download carries the project scrambled -->
+    <!-- section 399 / protect-encrypt: the download carries the project (and its assets) encrypted -->
     <label class="option">
       <input type="checkbox" bind:checked={$options.protectProject}>
       {$_('options.protectProject')}

@@ -15,7 +15,7 @@ import {removeDefaultFonts, optiCompress} from './compressor';
 import encodeBigString from './encode-big-string';
 import {bakeBackdrops} from './bake-backdrops';
 import {compressTextures, transcoderScript} from './gpu-textures';
-import {scrambleProject, makeProjectKey, PROTECTED_PROJECT_FILE, electronDebugGuard} from './protect-project';
+import {cipherProject, makeProjectKey, projectKeyLiteral, PROTECTED_PROJECT_FILE, electronDebugGuard} from './protect-project';
 import renameNames from './rename-names';
 import {ensureTargetIds, applyCompiledTable} from './compiled-export';
 import movedGalleryExtensions from 'scratch-vm/src/extension-support/moved-gallery-extensions.json';
@@ -1083,7 +1083,7 @@ cd "$(dirname "$0")"
     }
 
     if (this.projectKey) {
-      getProjectDataFunction = `() => (${getProjectDataFunction})().then((data) => (${scrambleProject})(data instanceof Uint8Array ? data : new Uint8Array(data), ${JSON.stringify(this.projectKey)}))`;
+      getProjectDataFunction = `() => (${getProjectDataFunction})().then((data) => (${cipherProject})(data instanceof Uint8Array ? data : new Uint8Array(data), ${projectKeyLiteral(this.projectKey)}))`;
     }
 
     result.push(`
@@ -1408,10 +1408,10 @@ cd "$(dirname "$0")"
       }
       this.ensureNotAborted();
     }
-    // section 399: the game carries the project scrambled (protect-project.js)
+    // section 399 / protect-encrypt: the game carries the project (with its assets) encrypted (protect-project.js)
     if (this.options.protectProject) {
       this.projectKey = makeProjectKey();
-      this.project = {...this.project, arrayBuffer: scrambleProject(new Uint8Array(this.project.arrayBuffer.slice(0)), this.projectKey).buffer};
+      this.project = {...this.project, arrayBuffer: cipherProject(new Uint8Array(this.project.arrayBuffer.slice(0)), this.projectKey).buffer};
     }
     const html = encodeBigString`<!DOCTYPE html>
 <!-- Created with ${WEBSITE} -->

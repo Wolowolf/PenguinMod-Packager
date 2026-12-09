@@ -97,7 +97,7 @@
       "string": "Turbo Mode"
     },
     "protectProject": {
-      "string": "Protect project (the download contains no project that opens in the editor: scripts are compiled and carry no blocks, custom block and variable names are replaced)"
+      "string": "Protect project (the download contains no project that opens in the editor and no usable costume or sound files: scripts are compiled and carry no blocks, custom block and variable names are replaced, and the data is encrypted)"
     },
     "closeWhenStopped": {
       "string": "Close window when project stops",
