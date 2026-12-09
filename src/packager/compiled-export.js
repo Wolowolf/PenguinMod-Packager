@@ -27,6 +27,27 @@ export const ensureTargetIds = (projectData) => {
   }
 };
 
+// Section 406 part 3: shuffle the order the table is written in. The engine looks a target's entry up by id and a
+// script up by its key, so the order of these maps is never read; writing them in a random order only hides which
+// scripts belong together. The `hats` and `sources` arrays are left in place (their order can carry behaviour).
+const shuffleKeys = (object) => {
+  const keys = Object.keys(object);
+  for (let i = keys.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [keys[i], keys[j]] = [keys[j], keys[i]];
+  }
+  const out = {};
+  for (const key of keys) out[key] = object[key];
+  return out;
+};
+const shuffleTable = (table) => {
+  for (const id of Object.keys(table.targets)) {
+    table.targets[id].codes = shuffleKeys(table.targets[id].codes);
+  }
+  if (table.monitors) table.monitors = shuffleKeys(table.monitors);
+  table.targets = shuffleKeys(table.targets);
+};
+
 // Puts the compiled table into the project and removes its blocks. Returns what was done, for the report.
 export const applyCompiledTable = (projectData, table) => {
   if (!table || table.v !== 1) {
@@ -40,6 +61,7 @@ export const applyCompiledTable = (projectData, table) => {
       if (code.failed) failed++;
     }
   }
+  shuffleTable(table);
   for (const target of projectData.targets || []) {
     target.blocks = {};
     // a comment kept by the minifier (project settings, gamepad) no longer has a block to sit on
