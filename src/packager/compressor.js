@@ -200,7 +200,6 @@ export const optiCompress = (code, options) => {
   }
 
   /* remove built-in extension images */
-  code = code.replaceAll(/blockIconURI:"[^"]*"/g, 'blockIconURI:""');
   code = code.replaceAll(/menuIconURI:"[^"]*"/g, 'menuIconURI:""');
 
   /* squeeze out some extra bytes */
