@@ -87,7 +87,7 @@
 
   // Remembered or imported options may hold values for the removed runtime options: they always
   // become the defaults, and the stage size always becomes the project's (Section 68).
-  const FIXED_RUNTIME_OPTIONS = ['framerate', 'interpolation', 'maxClones', 'fencing', 'miscLimits', 'dangerousOptimizations', 'resizeMode', 'username'];
+  const FIXED_RUNTIME_OPTIONS = ['framerate', 'interpolation', 'maxClones', 'miscLimits', 'dangerousOptimizations', 'resizeMode', 'username'];
   $: if (
     $options.stageWidth !== projectStageWidth ||
     $options.stageHeight !== projectStageHeight ||

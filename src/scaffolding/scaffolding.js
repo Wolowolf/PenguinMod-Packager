@@ -105,6 +105,14 @@ class Scaffolding extends EventTarget {
     };
   }
 
+  // Desktop fork (section 427): a point on the stage in a sprite's coordinates: the world, through the camera, or the
+  // screen for a sprite fixed to it
+  _targetCoordinates (target, x, y) {
+    const screen = this._scratchCoordinates(x, y);
+    const [tx, ty] = this.vm.runtime.pmScreenToTarget(target, screen.x, screen.y);
+    return {x: tx, y: ty};
+  }
+
   _onmousemove (e) {
     const {x, y} = getEventXY(e);
     const data = {
@@ -123,7 +131,7 @@ class Scaffolding extends EventTarget {
         this._cancelDragTimeout();
       }
     } else if (this._draggingId) {
-      const position = this._scratchCoordinates(data.x, data.y);
+      const position = this._targetCoordinates(this.vm.runtime.getTargetById(this._draggingId), data.x, data.y);
       this.vm.postSpriteInfo({
         x: position.x - this._draggingStartMousePosition.x + this._draggingStartSpritePosition.x,
         y: position.y - this._draggingStartMousePosition.y + this._draggingStartSpritePosition.y,
@@ -143,7 +151,7 @@ class Scaffolding extends EventTarget {
     if (!target.draggable) return;
     target.goToFront();
     this._draggingId = targetId;
-    this._draggingStartMousePosition = this._scratchCoordinates(x, y);
+    this._draggingStartMousePosition = this._targetCoordinates(target, x, y);
     this._draggingStartSpritePosition = {
       x: target.x,
       y: target.y

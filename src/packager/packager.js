@@ -1288,7 +1288,6 @@ cd "$(dirname "$0")"
       if (vm.setInterpolation) vm.setInterpolation(${this.options.interpolation});
       if (vm.setFramerate) vm.setFramerate(${this.options.framerate});
       if (vm.setRuntimeOptions) vm.setRuntimeOptions({
-        fencing: ${this.options.fencing},
         miscLimits: ${this.options.miscLimits},
         maxClones: ${this.options.maxClones},
         dangerousOptimizations: ${this.options.dangerousOptimizations}
@@ -1894,7 +1893,6 @@ Packager.DEFAULT_OPTIONS = () => ({
   interpolation: false,
   framerate: 30,
   maxClones: 300,
-  fencing: true,
   miscLimits: true,
   dangerousOptimizations: false,
   stageWidth: 480,
