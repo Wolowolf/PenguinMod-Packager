@@ -223,12 +223,15 @@ class VariableMonitor extends Monitor {
 
   update (monitor) {
     super.update(monitor);
+    this.updateLiveValue(monitor.get('value'));
+  }
 
+  // Desktop fork (section 423): also called with each changed value straight from the VM (runtime.pmMonitorValueListeners)
+  updateLiveValue (value) {
     if (!this.visible) {
       return;
     }
 
-    let value = monitor.get('value');
     if (typeof value === 'number') {
       value = Number(value.toFixed(6));
     }
@@ -574,6 +577,13 @@ class ListMonitor extends Monitor {
     this.root.style.height = `${this.height}px`;
 
     this.updateValue(monitor.get('value'));
+  }
+
+  // Desktop fork (section 423): each changed value straight from the VM (runtime.pmMonitorValueListeners)
+  updateLiveValue (value) {
+    if (this.visible) {
+      this.updateValue(value);
+    }
   }
 
   createRow (index) {

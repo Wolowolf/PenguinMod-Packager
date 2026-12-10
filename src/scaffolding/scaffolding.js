@@ -421,6 +421,11 @@ class Scaffolding extends EventTarget {
         } else {
           this._monitors.set(id, new VariableMonitor(this, monitorData));
         }
+        // Desktop fork (section 423): changed values come straight from the VM, not through MONITORS_UPDATE
+        const created = this._monitors.get(id);
+        if (this.vm.runtime.pmMonitorValueListeners) {
+          this.vm.runtime.pmMonitorValueListeners.set(id, value => created.updateLiveValue(value));
+        }
       }
       const monitorObject = this._monitors.get(id);
       monitorObject.update(monitorData);
