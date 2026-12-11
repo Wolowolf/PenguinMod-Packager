@@ -82,7 +82,66 @@
     background: var(--ui-primary, white);
     color: var(--text-on-background, black);
     accent-color: var(--ui-accent, auto);
-    scrollbar-color: var(--ui-edge, auto) var(--ui-primary, auto);
+  }
+  /* section 444: like the editor: square corners everywhere, flat square scrollbars (a bar in the Lines
+     colour, the dim ink while pointed at), square check boxes and option buttons (box: workspace field with
+     a Lines border; ticked or chosen: accent with its ink) */
+  :global(*), :global(*::before), :global(*::after) {
+    border-radius: 0 !important;
+  }
+  :global(::-webkit-scrollbar) {
+    width: 10px;
+    height: 10px;
+    background: transparent;
+  }
+  :global(::-webkit-scrollbar-thumb) {
+    background: var(--ui-edge, #ccc);
+  }
+  :global(::-webkit-scrollbar-thumb:hover) {
+    background: var(--text-dim-on-background, #888);
+  }
+  :global(::-webkit-scrollbar-corner) {
+    background: transparent;
+  }
+  :global(input[type="checkbox"]),
+  :global(input[type="radio"]) {
+    appearance: none;
+    position: relative;
+    box-sizing: border-box;
+    width: 13px;
+    height: 13px;
+    margin: 0 4px 0 0;
+    vertical-align: -1px;
+    border: 1px solid var(--ui-edge, #999);
+    background: var(--ui-workspace, white);
+    cursor: pointer;
+  }
+  :global(input[type="checkbox"]:checked),
+  :global(input[type="radio"]:checked) {
+    background: var(--ui-accent, #0074d9);
+    border-color: var(--ui-accent, #0074d9);
+  }
+  :global(input[type="checkbox"]:checked::after) {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 0;
+    width: 3px;
+    height: 7px;
+    border: solid var(--text-on-accent, white);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  :global(input[type="radio"]:checked::after) {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    background: var(--text-on-accent, white);
+  }
+  :global(input[type="checkbox"]:disabled),
+  :global(input[type="radio"]:disabled) {
+    opacity: 0.5;
+    cursor: default;
   }
   :global([theme="dark"]) {
     background: var(--ui-primary, #111);
