@@ -83,12 +83,7 @@ export default {
     estimatedSize: 3425601
   },
   scaffolding: {
-    src: relativeScaffolding('scaffolding-full.js'),
-    estimatedSize: 4564032,
-    useBuildId: true
-  },
-  'scaffolding-min': {
-    src: relativeScaffolding('scaffolding-min.js'),
+    src: relativeScaffolding('scaffolding.js'),
     estimatedSize: 2530463,
     useBuildId: true
   },

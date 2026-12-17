@@ -24,12 +24,7 @@ Here's what Scaffolding doesn't do for you:
 
 ## Versions
 
-There are two versions of Scaffolding:
-
- - scaffolding-full (4.6MB) - contains every part of Scratch
- - scaffolding-min (2.5MB) - contains all of Scratch EXCEPT sound files used by the music extension. Significantly smaller than scaffolding-full.
-
-Scratch is a large application so either script is very large. If you don't need the music extension to function, use scaffolding-min.
+There is one version of Scaffolding: scaffolding.js (2.5MB).
 
 ## Supported environments
 
@@ -54,11 +49,7 @@ You can only load one version of Scaffolding on a page, but you can create as ma
 ### From a CDN
 
 ```html
-<!-- for scaffolding-min: -->
-<script src="https://cdn.jsdelivr.net/npm/@turbowarp/packager@0.0.0/dist/scaffolding/scaffolding-min.js"></script>
-
-<!-- for scaffolding-full -->
-<script src="https://cdn.jsdelivr.net/npm/@turbowarp/packager@0.0.0/dist/scaffolding/scaffolding-full.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@turbowarp/packager@0.0.0/dist/scaffolding/scaffolding.js"></script>
 ```
 
 Replace `0.0.0` with the latest release from https://github.com/TurboWarp/packager/releases, for example `1.0.0`.
@@ -74,16 +65,10 @@ npm install --save-exact @turbowarp/packager
 ```
 
 ```js
-// for scaffolding-min:
-require('@turbowarp/packager/dist/scaffolding/scaffolding-min.js');
-// for scaffolding-full:
-require('@turbowarp/packager/dist/scaffolding/scaffolding-full.js');
+require('@turbowarp/packager/dist/scaffolding/scaffolding.js');
 
 // or, if you prefer ES6 imports,
-// for scaffolding-min:
-import '@turbowarp/packager/dist/scaffolding/scaffolding-min.js';
-// for scaffolding-full:
-import '@turbowarp/packager/dist/scaffolding/scaffolding-full.js';
+import '@turbowarp/packager/dist/scaffolding/scaffolding.js';
 ```
 
 Note that regardless of how you import Scaffolding, it is exported on `window.Scaffolding`, not on the module. This is strange and weird; it may change in the future.

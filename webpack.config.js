@@ -30,7 +30,7 @@ const getVersion = () => {
 };
 const version = getVersion();
 
-const makeScaffolding = ({full}) => ({
+const makeScaffolding = () => ({
   ...base,
   devtool: isProduction ? '' : 'source-map',
   output: {
@@ -38,18 +38,16 @@ const makeScaffolding = ({full}) => ({
     // PenguinMod Desktop: the gallery extensions built into the VM are chunks of their own (one per
     // extension, "ext-<ID>"); a package holds only the chunks of its project's extensions, pushed
     // into this array before the scaffolding starts (Packager.loadResources).
-    chunkFilename: `scaffolding/${full ? 'extensions-full' : 'extensions-min'}/[name].js`,
+    chunkFilename: 'scaffolding/extensions/[name].js',
     jsonpFunction: 'pmDesktopScaffoldingChunks',
     path: dist
   },
   optimization: {
     splitChunks: false
   },
-  entry: full ? {
-    'scaffolding-full': './src/scaffolding/export.js',
+  entry: {
+    scaffolding: './src/scaffolding/export.js',
     addons: './src/addons/index.js'
-  } : {
-    'scaffolding-min': './src/scaffolding/export.js'
   },
   resolve: {
     alias: {
@@ -89,20 +87,6 @@ const makeScaffolding = ({full}) => ({
           loader: 'url-loader'
         }]
       },
-      ...(full ? [{
-        test: /\.mp3$/i,
-        use: [{
-          loader: 'url-loader',
-          options: {
-            esModule: false
-          }
-        }]
-      }] : [{
-        test: /\.mp3$/i,
-        use: [{
-          loader: path.resolve(__dirname, 'src', 'build', 'noop-loader.js')
-        }]
-      }]),
       {
         test: /\.css$/i,
         use: [
@@ -135,7 +119,7 @@ const makeScaffolding = ({full}) => ({
   },
   plugins: [
     ...(buildId ? [new AddBuildIDToOutputPlugin(buildId)] : []),
-    ...(process.env.BUNDLE_ANALYZER === (full ? 'scaffolding-full' : 'scaffolding-min') ? [new BundleAnalyzerPlugin()] : [])
+    ...(process.env.BUNDLE_ANALYZER === 'scaffolding' ? [new BundleAnalyzerPlugin()] : [])
   ]
 });
 
@@ -268,8 +252,7 @@ const makeNode = () => ({
 });
 
 module.exports = [
-  makeScaffolding({full: true}),
-  makeScaffolding({full: false}),
+  makeScaffolding(),
   ...(process.env.BUILD_MODE === 'node' ? [
     makeNode()
   ] : [

@@ -60,11 +60,6 @@ export const optiCompress = (code, options) => {
     code = code.replace(/JSON\.parse\('(?:(?!'\)).)*?"menuMap".*?'\)/gs, '{menuMap:{}}');
   }
 
-  /* remove music extension audio urls if not used */
-  if (!builtIns.includes('music')) {
-    code = code.replace(/A\.exports\s*=\s*\{\s*"drums\/1-snare\.mp3"[\s\S]*?\}\s*,?/g, "");
-  }
-
   /* remove threeJS Library if not used */
   if (!builtIns.includes('fr3d') || !builtIns.includes('jg3d')) {
     const threeInd = code.indexOf('function(A,e,t){"use strict";t.r(e),t.d(e,"ACESFilmicToneMapping"');

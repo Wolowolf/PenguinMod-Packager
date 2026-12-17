@@ -4,7 +4,6 @@ import { downloadProjectFromBuffer } from "@turbowarp/sbdl";
 const unknownAnalysis = () => ({
     stageVariables: [],
     stageComments: [],
-    usesMusic: true,
     builtInExts: [],
     speech: null,
     dictation: null,
@@ -97,15 +96,11 @@ const analyzeScratch3 = (projectData) => {
         }),
     );
     const stageComments = Object.values(stage.comments).map((i) => i.text);
-    // TODO: usesMusic has possible false negatives
-    const usesMusic =
-        projectData.extensions && projectData.extensions.includes("music");
     const builtInExts = projectData.extensions;
     return {
         ...unknownAnalysis(),
         stageVariables,
         stageComments,
-        usesMusic,
         builtInExts,
         speech: analyzeSpeech(projectData),
         dictation: analyzeDictation(projectData),

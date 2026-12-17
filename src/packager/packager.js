@@ -282,21 +282,16 @@ class Packager extends EventTarget {
 
   async loadResources () {
     const texts = [COPYRIGHT_HEADER];
-    if (this.project.analysis.usesMusic) {
-      texts.push(await this.fetchLargeAsset('scaffolding', 'text'));
-    } else {
-      texts.push(await this.fetchLargeAsset('scaffolding-min', 'text'));
-    }
+    texts.push(await this.fetchLargeAsset('scaffolding', 'text'));
     if (this.options.removeDefaultFonts) texts[1] = removeDefaultFonts(texts[1]);
     if (this.options.optimizeCode) texts[1] = optiCompress(texts[1], this);
     // PenguinMod Desktop: the chunks of the gallery extensions (built into the VM) the project uses;
     // the scaffolding's chunk loader finds them in its array, so they are never fetched.
-    const chunkFolder = this.project.analysis.usesMusic ? 'extensions-full' : 'extensions-min';
     for (const id of this.project.analysis.builtInExts || []) {
       if (!Object.prototype.hasOwnProperty.call(movedGalleryExtensions, id)) continue;
       this.ensureNotAborted();
       texts.push(await request({
-        url: `scaffolding/${chunkFolder}/ext-${id}.js`,
+        url: `scaffolding/extensions/ext-${id}.js`,
         type: 'text',
         abortTarget: this
       }));
