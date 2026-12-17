@@ -54,10 +54,6 @@ class Monitor {
       label = this.parent.getMessage('var-stretch-x');
     } else if (this.opcode === 'looks_stretchGetY') {
       label = this.parent.getMessage('var-stretch-y');
-    } else if (this.opcode === 'looks_sayWidth') {
-      label = this.parent.getMessage('var-say-width');
-    } else if (this.opcode === 'looks_sayHeight') {
-      label = this.parent.getMessage('var-say-height');
     } else if (this.opcode === 'looks_getEffectValue') {
       const effect = this.params.EFFECT.toLowerCase();
       label = this.parent.getMessage(`var-${effect}-effect`) || this.parent.getMessage("var-effect");
