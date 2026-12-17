@@ -87,6 +87,7 @@ class Scaffolding extends EventTarget {
     this._canvas.addEventListener('touchstart', this._ontouchstart.bind(this));
     document.addEventListener('touchmove', this._ontouchmove.bind(this));
     document.addEventListener('touchend', this._ontouchend.bind(this));
+    document.addEventListener('touchcancel', this._ontouchend.bind(this)); // Desktop fork (section 459)
     this._canvas.addEventListener('contextmenu', this._oncontextmenu.bind(this));
     this._canvas.addEventListener('wheel', this._onwheel.bind(this));
     document.addEventListener('keydown', this._onkeydown.bind(this));
@@ -213,15 +214,34 @@ class Scaffolding extends EventTarget {
     }
   }
 
+  // Desktop fork (section 459): the engine's touch device gets every finger, as in the editor (stage.jsx), so the
+  // finger blocks work in a packaged game; a finger the system takes away (touchcancel) is lifted too
+  _posttouch (e, isDown) {
+    const data = {
+      canvasWidth: this.layersRect.width,
+      canvasHeight: this.layersRect.height,
+      changedTouches: Array.from(e.changedTouches || [], touch => ({
+        identifier: touch.identifier,
+        x: touch.clientX - this.layersRect.left,
+        y: touch.clientY - this.layersRect.top
+      }))
+    };
+    if (typeof isDown === 'boolean') data.isDown = isDown;
+    this.vm.postIOData('touch', data);
+  }
+
   _ontouchstart (e) {
+    this._posttouch(e, true);
     this._onmousedown(e);
   }
 
   _ontouchmove (e) {
+    this._posttouch(e);
     this._onmousemove(e);
   }
 
   _ontouchend (e) {
+    this._posttouch(e, false);
     this._onmouseup(e);
   }
 
