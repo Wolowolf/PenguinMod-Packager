@@ -91,6 +91,8 @@ class Scaffolding extends EventTarget {
     this._canvas.addEventListener('contextmenu', this._oncontextmenu.bind(this));
     this._canvas.addEventListener('wheel', this._onwheel.bind(this));
     document.addEventListener('keydown', this._onkeydown.bind(this));
+    // Desktop fork (section 469): the window lost the focus (alt + tab): its key ups go elsewhere, so let go of every key
+    window.addEventListener('blur', () => this.vm.runtime.ioDevices.keyboard.releaseAll());
     document.addEventListener('keyup', this._onkeyup.bind(this));
     window.addEventListener('resize', this._onresize.bind(this));
   }
@@ -264,6 +266,7 @@ class Scaffolding extends EventTarget {
     const data = {
       key: e.key,
       keyCode: e.keyCode,
+      code: e.code, // Desktop fork (section 469): which shift (left / right)
       isDown: true
     };
     this.vm.postIOData('keyboard', data);
@@ -276,6 +279,8 @@ class Scaffolding extends EventTarget {
     const data = {
       key: e.key,
       keyCode: e.keyCode,
+      code: e.code,
+      shiftKey: e.shiftKey,
       isDown: false
     };
     this.vm.postIOData('keyboard', data);
