@@ -45,8 +45,6 @@
         "cursorHelp": "Imagens de até 32x32 pixels funcionam melhor. Imagens maiores podem não funcionar adequadamente.",
         "customCSS": "CSS customizado (Não mude caso não souber o que está fazendo!)",
         "customCursor": "Cursor customizado",
-        "customExtensions": "Extensões customizadas (um URL por linha)",
-        "customExtensionsSecurity": "As extensões personalizadas são sempre executadas fora do sandbox no exportador. Dependendo do dispositivo para o qual você está o exportando, isso concede às extensões controle total sobre o seu computador, incluindo a capacidade de instalar vírus. Não use extensões nas quais você não confia.",
         "customJS": "JS customizado (Não mude caso não souber o que está fazendo!)",
         "downloadsWillAppearHere": "Downloads aparecerão aqui",
         "editableLists": "Listas editáveis",

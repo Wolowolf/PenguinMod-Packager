@@ -45,8 +45,6 @@
         "cursorHelp": "32x32'ye kadar olan resimler en iyi görünebilir. Daha büyük resimler doğru düzgün bir şekilde çalışmayabilir. ",
         "customCSS": "Özel CSS (Eğer ne yaptığınızı bilmiyorsanız değiştirmeyin!)",
         "customCursor": "Değişik kürsör",
-        "customExtensions": "Öze eklentiler (satır başına bir URL)",
-        "customExtensionsSecurity": "Özel eklentiler sandbox'lanmadan çalıştırılır. Virüs içermelerine karşın güvenmediğiniz eklentileri kullanmayın.",
         "customJS": "Özel JS (Eğer sen ne yapmayı bilmiyorsan burada hiç bir şey yapma)",
         "downloadsWillAppearHere": "İndirilenler burada görünecek",
         "editableLists": "Düzenlenebilen listeler",

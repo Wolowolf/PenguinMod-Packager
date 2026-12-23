@@ -44,8 +44,6 @@
         "cursorHelp": "Le immagini migliori sono quelle 32x32. Immagini più grandi possono non funzionare in modo affidabile.",
         "customCSS": "CSS personalizzato (Non cambiare se non sai cosa stai facendo!)",
         "customCursor": "Puntatore del mouse personalizzato",
-        "customExtensions": "Estensioni personalizzate (un URL per riga)",
-        "customExtensionsSecurity": "Le estensioni custom sono sempre eseguite senza sandbox nel packager. A seconda dell'ambiente per il quale stai creando il pacchetto, questo garantisce alle estensioni completo controllo del tuo computer, inclusa la possibilità di installare virus. Non usare estensioni di cui non ti fidi del tutto. ",
         "customJS": "JS personalizzato (Non cambiare se non sai cosa stai facendo!)",
         "downloadsWillAppearHere": "I download appariranno qui",
         "editableLists": "Liste modificabili",

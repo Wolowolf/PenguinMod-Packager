@@ -45,8 +45,6 @@
         "cursorHelp": "Imágenes de hasta 32x32 píxeles funcionan mejor. Imágenes más grandes no funcionarán.",
         "customCSS": "CSS Personalizado (¡No cambie esto si no sabe lo que esta haciendo!)",
         "customCursor": "Puntero del ratón personalizado",
-        "customExtensions": "Extensiones personalizadas (una URL por línea)",
-        "customExtensionsSecurity": "Las extensiones personalizadas siempre se ejecutan de forma no aislada en el convertidor. Dependiendo del entorno en el que usted esté convirtiendo, esto les da a las extensiones un control total sobre su computadora, incluyendo la habilidad de instalar virus. No use extensiones en las que no confía.",
         "customJS": "JS Personalizado (¡No cambie esto si no sabe lo que esta haciendo!)",
         "downloadsWillAppearHere": "Las descargas aparecerán aquí",
         "editableLists": "Listas editables",

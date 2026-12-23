@@ -45,8 +45,6 @@
         "cursorHelp": "尺寸为 32x32 及以下的图像表现得最好。更大的图像可能无法正常工作。",
         "customCSS": "自定义 CSS（如果你不确定你在做什么，别动它）",
         "customCursor": "自定义光标",
-        "customExtensions": "自定义扩展（每行一个 URL）",
-        "customExtensionsSecurity": "自定义扩展总是在打包程序中未被隔离地运行。根据您打包的环境，这将授予扩展对计算机的完全控制权，包括安装病毒的能力。不要使用不信任的扩展。",
         "customJS": "自定义 JS（如果你不确定你在做什么，别动它）",
         "downloadsWillAppearHere": "下载进度将显示在这里",
         "editableLists": "允许编辑列表",

@@ -1,3 +1,4 @@
+const fs = require('fs');
 const path = require('path');
 const webpack = require('webpack');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
@@ -30,13 +31,21 @@ const getVersion = () => {
 };
 const version = getVersion();
 
+// PenguinMod Desktop: the extensions that are chunks of their own, read from the VM's one list of extensions
+// (importing that list here would put every extension into the packager's page).
+const extensionChunks = Array.from(
+  fs.readFileSync(require.resolve('scratch-vm/src/extension-support/extension-manager.js'), 'utf8')
+    .matchAll(/webpackChunkName: "ext-(\w+)"/g),
+  match => match[1]
+);
+if (!extensionChunks.length) throw new Error('No extension chunks found in the VM\'s extension-manager.js');
+
 const makeScaffolding = () => ({
   ...base,
   devtool: isProduction ? '' : 'source-map',
   output: {
     filename: 'scaffolding/[name].js',
-    // PenguinMod Desktop: the gallery extensions built into the VM are chunks of their own (one per
-    // extension, "ext-<ID>"); a package holds only the chunks of its project's extensions, pushed
+    // PenguinMod Desktop: most extensions are chunks of their own (one per extension, "ext-<ID>"); a package holds only the chunks of its project's extensions, pushed
     // into this array before the scaffolding starts (Packager.loadResources).
     chunkFilename: 'scaffolding/extensions/[name].js',
     jsonpFunction: 'pmDesktopScaffoldingChunks',
@@ -189,6 +198,7 @@ const makeWebsite = () => ({
       ]
     }),
     new webpack.DefinePlugin({
+      'process.env.EXTENSION_CHUNKS': JSON.stringify(extensionChunks),
       'process.env.ENABLE_SERVICE_WORKER': JSON.stringify(process.env.ENABLE_SERVICE_WORKER),
       'process.env.STANDALONE': JSON.stringify(isStandalone ? true : false),
       'process.env.VERSION': JSON.stringify(version),

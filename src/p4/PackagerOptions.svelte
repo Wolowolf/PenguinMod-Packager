@@ -521,17 +521,7 @@
       <ColorPicker bind:value={$options.monitors.listColor} />
       {$_('options.listColor')}
     </label>
-    
-    <h3>Permissions</h3>
-    <!-- svelte-ignore a11y-label-has-associated-control -->
-    <label class="option">
-      <input type="checkbox" bind:checked={$options.penguinmod.permissionManager.unsandboxedJavascript}>
-      Remove sandbox on the JavaScript Extension
-    </label>
-    <p>For security, the JavaScript blocks in the JavaScript extensions are sandboxed to limit the things they can access.</p>
-    <p class="warning">
-      Removing the sandbox on projects not owned by you can allow them to delete your settings, phish for passwords or do other bad stuff. Only remove the sandbox on projects you own.
-    </p>
+
   </div>
 </Section>
 

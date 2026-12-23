@@ -35,7 +35,6 @@
         "cursorHelp": "Imagens de até 32x32 pixels funcionam melhor. Imagens maiores podem não funcionar adequadamente.",
         "customCSS": "CSS customizado (Não mude caso não souber o que está fazendo!)",
         "customCursor": "Cursor customizado",
-        "customExtensions": "Extensões customizadas (um URL por linha)",
         "customJS": "JS customizado (Não mude caso não souber o que está fazendo!)",
         "downloadsWillAppearHere": "Downloads aparecerão aqui",
         "editableLists": "Listas editáveis",

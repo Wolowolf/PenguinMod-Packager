@@ -31,7 +31,6 @@
         "controlsHelp": "Jestliže jsou všechna řízení deaktivována, lišta řízení bude odstraněna. Jestli je aktivována jen plná obrazovka, vždy bude lišta v levým horním rohu, ne v hlavičce řízení.",
         "cursorHelp": "Obrázky do rozlišení 32x32 fungují nejlépe. Vetší obrázky nemusí spolehlivě fungovat.",
         "customCursor": "Vlastní kurzor",
-        "customExtensions": "Vlastní rozšíření (jeden odkaz na řádek)",
         "customJS": "Vlastní JS (Neměňte, pokud nevíte co děláte!)",
         "downloadsWillAppearHere": "Stažené soubory se ukážou zde",
         "environment": "Prostředí",

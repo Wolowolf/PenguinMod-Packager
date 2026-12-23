@@ -45,8 +45,6 @@
         "cursorHelp": "Afbeeldingen tot 32x32 werken het best. Grote afbeeldingen werken mogelijk niet goed.",
         "customCSS": "Aangepaste CSS (Niet veranderen als je niet weet wat je doet!)",
         "customCursor": "Aangepaste muisaanwijzer",
-        "customExtensions": "Aangepaste extensies (één URL per regel)",
-        "customExtensionsSecurity": "Aangepaste extensies worden altijd niet-gesandboxed uitgevoerd in de packager. Afhankelijk van de omgeving waarvoor je packaget, geeft dit extensies volledige controle over je computer, inclusief de mogelijk om virussen te installeren. Gebruik geen extensies die je niet vertrouwt.",
         "customJS": "Aangepaste JS (Niet veranderen als je niet weet wat je doet!)",
         "downloadsWillAppearHere": "Downloads komen hier",
         "editableLists": "Bewerkbare lijsten",

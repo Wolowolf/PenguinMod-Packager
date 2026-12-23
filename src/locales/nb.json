@@ -45,8 +45,6 @@
         "cursorHelp": "Bilder opptil 32x32 fungerer best. Større bilder kan være upålitelige.",
         "customCSS": "Custom CSS (Ikke endre hvis du ikke vet hva du gjør!)",
         "customCursor": "Tilpasset markør",
-        "customExtensions": "Tilpassede utvidelser (én URL per linje)",
-        "customExtensionsSecurity": "Tilpassede utvidelser kjøres alltid usandboxed i pakkeren. Avhengig av miljøet du pakker for, gir dette utvidelser full kontroll over datamaskinen din, inkludert evnen til å installere virus. Ikke bruk utvidelser du ikke stoler på.",
         "customJS": "Custom JS (Ikke endre hvis du ikke vet hva du gjør!)",
         "downloadsWillAppearHere": "Nedlastinger vil vises her",
         "editableLists": "Redigerbare lister",

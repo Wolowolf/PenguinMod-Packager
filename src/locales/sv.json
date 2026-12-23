@@ -45,8 +45,6 @@
         "cursorHelp": "Bilder upp till 32x32 funkar bäst. Större bilder kommer kanske inte funka tillförlitligt. ",
         "customCSS": "Anpassad CSS (Ändra inte om du inte vet vad du gör)",
         "customCursor": "Anpassad muspekare",
-        "customExtensions": "Anpassade tillägg (ett URL per linje)",
-        "customExtensionsSecurity": "Anpassade tillägg är alltid körda utan sandlåda i paketeraren. Beroende på miljön som du packar för kommer detta garantera full kotroll över din dator, även förmågan att installera virus. Använd inte tillägg som du inte litar på.",
         "customJS": "Anpassad JS (Ändra inte om du inte vet vad du gör)",
         "downloadsWillAppearHere": "Nedladdningar visas här",
         "editableLists": "Redigerbara listor",

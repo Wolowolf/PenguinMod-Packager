@@ -18,7 +18,6 @@ import {compressTextures, transcoderScript} from './gpu-textures';
 import {cipherProject, makeProjectKey, projectKeyLiteral, PROTECTED_PROJECT_FILE, electronDebugGuard} from './protect-project';
 import renameNames from './rename-names';
 import {ensureTargetIds, applyCompiledTable} from './compiled-export';
-import movedGalleryExtensions from 'scratch-vm/src/extension-support/moved-gallery-extensions.json';
 
 // Desktop fork (section 297): the list monitor's darker edge colour, made with the VM's shared colour toolkit
 // (replaces packager/colors.js; the colour picker always gives #rrggbb). hsvToRgb clamps the value.
@@ -285,10 +284,10 @@ class Packager extends EventTarget {
     texts.push(await this.fetchLargeAsset('scaffolding', 'text'));
     if (this.options.removeDefaultFonts) texts[1] = removeDefaultFonts(texts[1]);
     if (this.options.optimizeCode) texts[1] = optiCompress(texts[1], this);
-    // PenguinMod Desktop: the chunks of the gallery extensions (built into the VM) the project uses;
+    // PenguinMod Desktop: the chunks of the project's extensions (EXTENSION_CHUNKS: webpack.config.js);
     // the scaffolding's chunk loader finds them in its array, so they are never fetched.
     for (const id of this.project.analysis.builtInExts || []) {
-      if (!Object.prototype.hasOwnProperty.call(movedGalleryExtensions, id)) continue;
+      if (!process.env.EXTENSION_CHUNKS.includes(id)) continue;
       this.ensureNotAborted();
       texts.push(await request({
         url: `scaffolding/extensions/ext-${id}.js`,
@@ -1291,8 +1290,7 @@ cd "$(dirname "$0")"
         warpTimer: ${this.options.compiler.warpTimer}
       });
       if (vm.renderer.setMaxTextureDimension) vm.renderer.setMaxTextureDimension(${this.options.maxTextureDimension});
-      ${this.options.penguinmod.permissionManager.enabled ? 'vm.runtime.isProjectPermissionManagerDisabled = false;' : `vm.runtime.isProjectPermissionManagerDisabled = true;`}
-      ${this.options.penguinmod.permissionManager.unsandboxedJavascript ? `vm.runtime.extensionRuntimeOptions.javascriptUnsandboxed = true;` : ''}`;
+      ${this.options.penguinmod.permissionManager.enabled ? 'vm.runtime.isProjectPermissionManagerDisabled = false;' : `vm.runtime.isProjectPermissionManagerDisabled = true;`}`;
   }
 
   // Section 404: loads the project in a hidden frame running the game's own script and settings, and returns the
@@ -1935,7 +1933,6 @@ Packager.DEFAULT_OPTIONS = () => ({
   penguinmod: {
     permissionManager: {
       enabled: false,
-      unsandboxedJavascript: false,
     },
   },
   compiler: {

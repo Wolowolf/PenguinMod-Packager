@@ -44,7 +44,6 @@
         "cursorHelp": "Nuotraukos iki 32x32 veikia geriausiai. Didesnės nuotraukos gali taip gerai neveikti.",
         "customCSS": "Pasirinktinis CSS (nekeiskite jei nežinote ką darote!)",
         "customCursor": "pasirinktinis žymeklis",
-        "customExtensions": "Pasirinktiniai papildiniai (vienas URL per eilutę)",
         "customJS": "Pasirinktinis JS (nekeiskite jei nežinote ką darote!)",
         "downloadsWillAppearHere": "Atsisiuntimai atsiras čia",
         "editableLists": "Redaguojami sąrašai",

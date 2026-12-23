@@ -32,7 +32,6 @@
         "cursorHelp": "32×32-ig terjedő képek működnek a legjobban. Nagyobb képek lehet, hogy nem megbízhatóan működnének.",
         "customCSS": "Egyéni CSS (Ne változtasd meg, ha nem tudod, hogy mit csinálsz!)",
         "customCursor": "Egyéni egérmutató",
-        "customExtensions": "Egyéni kiegészítők (egy URL soronként)",
         "customJS": "Egyéni JS (Ne változtasd meg, ha nem tudod, hogy mit csinálsz!)",
         "editableLists": "Szerkeszthető listák",
         "environment": "Környezet",

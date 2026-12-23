@@ -1,5 +1,7 @@
 import optimizeSb3Json from "./minify/sb3";
 import { downloadProjectFromBuffer } from "@turbowarp/sbdl";
+import exampleFile from "scratch-vm/src/util/example-file";
+import { readAsURL } from "../common/readers";
 
 const unknownAnalysis = () => ({
     stageVariables: [],
@@ -153,6 +155,22 @@ const mutateScratch3InPlace = (projectData) => {
     optimizeSb3Json(projectData);
 };
 
+// PenguinMod Desktop: the app's example files (the default address of some blocks) that a project uses go
+// into the game as data: addresses, because only the app has them.
+const embedExampleFiles = async (projectData) => {
+    let json = JSON.stringify(projectData);
+    const names = new Set(
+        json.split(exampleFile("")).slice(1).map((i) => /^[\w.%-]*/.exec(i)[0]),
+    );
+    for (const name of names) {
+        const response = await fetch(exampleFile(name));
+        if (!response.ok) continue;
+        const data = await readAsURL(await response.blob());
+        json = json.replaceAll(exampleFile(name), data);
+    }
+    return names.size ? JSON.parse(json) : projectData;
+};
+
 export const downloadProject = async (
     projectData,
     progressCallback = () => {},
@@ -170,14 +188,11 @@ export const downloadProject = async (
             progressCallback(type, loaded, total);
         },
 
-        processJSON(type, projectData) {
+        async processJSON(type, projectData) {
             if (type === "sb3" || type === "pm" || type === "pmp") {
                 mutateScratch3InPlace(projectData);
-                // PenguinMod Desktop: every extension is built into the VM (projects name them by
-                // ID); stored extension addresses are not used.
-                delete projectData.extensionURLs;
                 analysis = analyzeScratch3(projectData);
-                return projectData;
+                return embedExampleFiles(projectData);
             }
         },
     };

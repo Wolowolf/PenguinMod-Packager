@@ -43,8 +43,6 @@
         "cursorHelp": "Les imatges de fins 32x32 funcionen molt millor. És possible que les imatges més grans no funcionin gaire bé.",
         "customCSS": "CSS personalitzat (No canviïs res si no saps el què estàs fent!)",
         "customCursor": "Cursor personalitzat",
-        "customExtensions": "Extensions personalitzades (un URL per línia)",
-        "customExtensionsSecurity": "Les extensions personalitzades sempre s'executen sense sandbox al empaquetador. Depenent de l'entorn per al qual estigueu empaquetant, això atorga a les extensions un control total sobre el vostre equip, incloent la possibilitat d'instal·lar virus. No utilitzeu extensions en què no confieu.",
         "customJS": "JS personalitzat (no canviïs res si no saps el què estàs fent!)",
         "downloadsWillAppearHere": "Les baixades apareixeran aquí",
         "editableLists": "Llistes editables",
