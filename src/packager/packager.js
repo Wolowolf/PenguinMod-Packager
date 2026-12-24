@@ -1424,8 +1424,8 @@ cd "$(dirname "$0")"
       const file = zip.file('project.json');
       if (file) {
         const projectData = JSON.parse(await file.async('string'));
-        // section 400: custom block, argument and variable names replaced by meaningless ones (rename-names.js)
-        if (this.options.protectProject) renameNames(projectData);
+        // sections 400, 506: every name the player cannot see replaced by a meaningless one (rename-names.js)
+        if (this.options.protectProject) renameNames(projectData, this.options.custom.js);
         // section 404: compiled by the game's own engine; the game then carries the code and no blocks
         ensureTargetIds(projectData);
         zip.file('project.json', JSON.stringify(projectData));

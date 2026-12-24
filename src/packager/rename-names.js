@@ -1,24 +1,19 @@
 // Desktop fork: with "Protect project" on, the exported game's name-based identifiers are replaced by meaningless
-// tokens that look like ordinary code (section 406 reworks section 400). ONE shared pool hands out every new name,
-// so there is no type logic and no prefix that tells a reverse-engineer what an identifier is; every token is
-// globally unique, so names the runtime still resolves by string (costumes, sounds, broadcasts) never collide. It
-// also strips all comments. Renamed from one pool:
+// tokens that look like ordinary code (section 406 reworks section 400, section 506 its asset names). ONE shared pool
+// hands out every new name, so there is no type logic and no prefix that tells a reverse-engineer what an identifier
+// is; every token is globally unique, so names the runtime still resolves by string never collide. It also strips all
+// comments. Renamed from one pool:
 // - variables and lists (their names, variable fields, [12|13] reporters, the "of" PROPERTY menu);
 // - custom block proccodes and argument names (prototypes, calls, argument reporters, My Blocks Plus data);
-// - broadcast messages (target.broadcasts, event_whenbroadcastreceived, event_broadcast(_menu), [11] primitives);
-// - costumes and backdrops (costume .name; looks_costume own-target menu; looks_backdrops stage menu);
-// - sounds (sound .name; sound_sounds_menu own-target menu).
+// - sprites, costumes and backdrops, sounds, broadcast messages (the names and every slot of NAME_SLOTS below).
 // Every runtime lookup by one of these names reads a name stored in the project, so each name is changed by the same
 // map everywhere and every lookup still finds its match. Two variables or lists that share a name get the same new
 // name, so the engine's by-name fallback (target.js lookupOrCreateVariable, irgen.js _descendVariable) still finds
 // the same one. A custom block's full proccode keeps its argument marks (%n %s %b) in order (Session 417).
-// Equality-safe (section 406 decision): a whole category is left alone when the project could surface one of its
-// names as a value, build one at run time, OR hold one in a slot this file does not rewrite (an extension block that
-// takes the name as a plain input; see referencedOutside) -- so a running game is never changed. References are
-// rewritten at KNOWN slots only, never by matching a value (a costume named "90" must not be taken for a number).
-// Sprite / target names are NOT renamed: PenguinMod passes a sprite to motion / looks / extension blocks as an
-// inline string input that cannot be told apart from a literal, so renaming could not be made equality-safe.
-// Costume / sound order is NOT shuffled either (it is positional: costume number, next costume); the only order the
+// Equality-safe (section 506): a name stays as it is when the player could see it, when a calculation could use it or
+// when it is written anywhere this file does not rewrite; a whole kind of name stays when a block looks one up by a
+// text made while the game runs. References are rewritten at KNOWN slots only, never by matching a value.
+// Costume / sound order is NOT shuffled (it is positional: costume number, next costume); the only order the
 // protection shuffles is the compiled table's lookup maps (compiled-export.js), which the engine never reads in order.
 // Plain functions without imports: the bench (PenguinMod-test\bench\protect-*) imports this file.
 
@@ -45,20 +40,146 @@ const SHOW_HIDE = new Set(['data_showvariable', 'data_hidevariable', 'data_showl
 const MBP_PARAM_BLOCKS = new Set(['SPmbpCST_setParam', 'SPmbpCST_currentValue']);
 const OF_BLOCKS = new Set(['sensing_of', 'sensing_set_of']);
 
-// --- the slots that hold a name of a category, and the blocks that surface one as a value -----------------------
-const COSTUME_FIELDS = new Set(['looks_costume.COSTUME', 'looks_backdrops.BACKDROP']);
-const COSTUME_DYNAMIC = {looks_switchcostumeto: 'COSTUME', looks_switchbackdropto: 'BACKDROP', looks_switchbackdroptoandwait: 'BACKDROP'};
-// A game that reads a costume / backdrop name as a value: leave every costume alone.
-const COSTUME_SURFACES = (block) => (
-  ((block.opcode === 'looks_costumenumbername' || block.opcode === 'looks_backdropnumbername') &&
-    block.fields && Array.isArray(block.fields.NUMBER_NAME) && String(block.fields.NUMBER_NAME[0]) === 'name') ||
-  (OF_BLOCKS.has(block.opcode) && block.fields && Array.isArray(block.fields.PROPERTY) &&
-    (String(block.fields.PROPERTY[0]) === 'costume name' || String(block.fields.PROPERTY[0]) === 'backdrop name')) ||
-  block.opcode === 'pmEventsExpansion_whenCostumeChanged' // hat gives the new costume's name
-);
-const SOUND_FIELDS = new Set(['sound_sounds_menu.SOUND_MENU']);
-const SOUND_DYNAMIC = {sound_play: 'SOUND_MENU', sound_playuntildone: 'SOUND_MENU'};
-const BROADCAST_FIELDS = new Set(['event_whenbroadcastreceived.BROADCAST_OPTION', 'event_broadcast_menu.BROADCAST_OPTION']);
+// --- sprites, costumes, sounds, broadcasts: where the blocks take and give their names (section 506) -------------
+// Every input or field that looks a name up. A new extension block that takes one of these names must be added here
+// (PenguinMod-test\bench\name-slots-check.mjs lists the ones that are missing).
+const slots = (text) => new Set(text.trim().split(/\s+/).flatMap((entry) => {
+  const [opcode, inputs] = entry.split('.');
+  return inputs.split(',').map((input) => `${opcode}.${input}`);
+}));
+export const NAME_SLOTS = {
+  sprites: slots(`
+    control_create_clone_of.CLONE_OPTION control_delete_clones_of.CLONE_OPTION control_run_as_sprite.RUN_AS_OPTION
+    control_stop_sprite.STOP_OPTION
+    looks_changeVisibilityOfSpriteHide.VISIBLE_OPTION looks_changeVisibilityOfSpriteShow.VISIBLE_OPTION
+    looks_getOtherSpriteVisible.VISIBLE_OPTION looks_goTargetLayer.VISIBLE_OPTION
+    motion_goto.TO motion_pointtowards.TOWARDS motion_ifonspritebounce.SPRITE
+    sensing_touchingobject.TOUCHINGOBJECTMENU sensing_distanceto.DISTANCETOMENU
+    sensing_objecttouchingobject.FULLTOUCHINGOBJECTMENU,SPRITETOUCHINGOBJECTMENU
+    sensing_objecttouchingclonesprite.FULLTOUCHINGOBJECTMENU,SPRITETOUCHINGOBJECTMENU
+    sensing_getxyoftouchingsprite.SPRITE sensing_hitboxdistance.SPRITE sensing_hitboxmoveout.SPRITE
+    sensing_hitboxside.SPRITE sensing_of.OBJECT sensing_set_of.OBJECT
+    pmEventsExpansion_whenSpriteClicked.SPRITE pmEventsExpansion_whenSpriteDragDrop.SPRITE
+    pmEventsExpansion_broadcastToSprite.SPRITE pmEventsExpansion_broadcastToTargetAndWait.SPRITE
+    pmEventsExpansion_broadcastDataToTarget.SPRITE pmEventsExpansion_broadcastDataToTargetAndWait.SPRITE
+    pmEventsExpansion_forceRunEvent.TARGET
+    jgTailgating_startTrackingSprite.SPRITE pmTilemap_setPlaceBySprite.SPRITE pmSpriteTree_setParent.PARENT
+    pmRays_castRay.TARGET pmRays_rayDistance.TARGET
+    g1nxIrisText_setSmoothingForThisSprite.SPRITE g1nxIrisText_applyExportSettings.SPRITE
+    g1nxLighting_setSpriteExcluded.SPRITE g1nxLighting_isSpriteExcluded.SPRITE
+    g1nxLighting_spriteTouchingLightSensitivity.SPRITE
+    HyperSense2SP_spritePointing.SPRITE1,SPRITE2 HyperSense2SP_getNeighbors.SPRITE
+    lmsclonesplus_cloneIdWithVar.SPRITE lmsclonesplus_stopScriptsInSprite.INPUT
+    lmsclonesplus_deleteClonesInSprite.INPUT lmsclonesplus_spriteCloneCount.INPUT
+    lmsLooksPlus_effectValue.TARGET lmsLooksPlus_targetCostumeNumber.TARGET
+    lmsSoundExpanded_stopAllSpriteSounds.TARGET lmsSoundExpanded_getSoundEffect.TARGET
+    lmsVideo_showVideo.TARGET lmsVideo_stopShowingVideo.TARGET lmsVideo_getCurrentVideo.TARGET
+    penP_stampSprite.sprite videoSensing_showVideoOn.TARGET
+    SharkPoolSharktilities_setTargetCostume.SPRITE SharkPoolSharktilities_setSpriteEffect.SPRITE
+    SharkPoolSharktilities_unboundSound.SPRITE
+    SPadvControl_runInSprite.SPRITE SPadvControl_asClone.SPRITE SPadvControl_getInSprite.SPRITE
+    SPlayering_getID.TARGET SPrecording2_saveRecording.SPRITE
+    SPpartEngine_createEngine.TARGET SPpartEngine_deleteEngine.TARGET SPpartEngine_engineAction.TARGET
+    SPpartEngine_setVisible.TARGET SPpartEngine_setEngineSize.TARGET SPpartEngine_setCanvasQuality.TARGET
+    SPpartEngine_setLayer.TARGET SPpartEngine_getLayer.TARGET SPpartEngine_setEngineOpt.TARGET
+    SPpartEngine_setEngineBlend.TARGET SPpartEngine_createEmitter.TARGET SPpartEngine_deleteEmitter.TARGET
+    SPpartEngine_deleteEmitterWait.TARGET SPpartEngine_emitterExist.TARGET SPpartEngine_setEmitPos.TARGET
+    SPpartEngine_emitterPos.TARGET SPpartEngine_setEmitTexture.TARGET SPpartEngine_setEmitMotion.TARGET
+    SPpartEngine_setEmitColor.TARGET SPpartEngine_getBehaviour.TARGET SPpartEngine_importEmit.TARGET
+    SPpartEngine_exportEmit.TARGET
+    SPturboSkins_setSkin.TARGET SPturboSkins_setCostumeSkin.TARGET,SCRAP SPturboSkins_restoreTarget.TARGET
+    SPturboSkins_currentSkin.TARGET`),
+  // costumes and backdrops ("set [costume] of" also takes one: costumeSlot)
+  costumes: slots(`
+    looks_switchcostumeto.COSTUME looks_switchbackdropto.BACKDROP looks_switchbackdroptoandwait.BACKDROP
+    looks_getinputofcostume.COSTUME event_whenbackdropswitchesto.BACKDROP
+    pmEventsExpansion_whenCostumeChanged.COSTUME pmAnimation_create.FROM,TO pmAnimation_addCostume.COSTUME
+    pmTilemap_setTileset.COSTUME SharkPoolSharktilities_setTargetCostume.NUM
+    xeltallivSimple3D_textureFromCostume.NAME`),
+  sounds: slots(`
+    sound_play.SOUND_MENU sound_playuntildone.SOUND_MENU sound_play_at_seconds.SOUND_MENU
+    sound_play_at_seconds_until_done.SOUND_MENU sound_stop.SOUND_MENU sound_set_stop_fadeout_to.SOUND_MENU
+    sound_isSoundPlaying.SOUND_MENU sound_getLength.SOUND_MENU pmTextToSpeech_setCloneVoice.SOUND
+    lmsSoundExpanded_startLooping.SOUND lmsSoundExpanded_startLoopingBeginEnd.SOUND lmsSoundExpanded_stopLooping.SOUND
+    lmsSoundExpanded_playSoundToAndWait.SOUND lmsSoundExpanded_playSoundTo.SOUND lmsSoundExpanded_pauseSound.SOUND
+    lmsSoundExpanded_setSoundMode.SOUND lmsSoundExpanded_whenSound.SOUND lmsSoundExpanded_soundIs.SOUND
+    lmsSoundExpanded_attributeOfSound.SOUND lmsSoundExpanded_soundAtTime.SOUND lmsSoundExpanded_cropSound.SOUND
+    lmsSoundExpanded_joinSound.SOUND,SOUND2 lmsSoundExpanded_setSoundValue.SOUND lmsSoundExpanded_setReverb.SOUND
+    lmsSoundExpanded_setDelay.SOUND lmsSoundExpanded_setPan3D.SOUND lmsSoundExpanded_setTremolo.SOUND
+    lmsSoundExpanded_setFuzz.SOUND lmsSoundExpanded_setBitcrush.SOUND lmsSoundExpanded_setPass.SOUND
+    lmsSoundExpanded_setFlanger.SOUND lmsSoundExpanded_setCompress.SOUND lmsSoundExpanded_setEqualize.SOUND
+    lmsSoundExpanded_resetEffect.SOUND`),
+  broadcasts: slots(`
+    event_broadcast.BROADCAST_INPUT event_broadcastandwait.BROADCAST_INPUT
+    event_whenbroadcastreceived.BROADCAST_OPTION
+    pmEventsExpansion_sendWithData.BROADCAST pmEventsExpansion_isBroadcastReceived.BROADCAST
+    pmEventsExpansion_broadcastToSprite.BROADCAST pmEventsExpansion_broadcastFunction.BROADCAST
+    pmEventsExpansion_broadcastThreadCount.BROADCAST pmEventsExpansion_broadcastFunctionArgs.BROADCAST
+    pmEventsExpansion_broadcastToTargetAndWait.BROADCAST pmEventsExpansion_broadcastDataToTarget.BROADCAST
+    pmEventsExpansion_broadcastDataToTargetAndWait.BROADCAST pmEventsExpansion_whenMsgReceived.MSG
+    SharkPoolSharktilities_broadcastRun.MSG`)
+};
+const KINDS = Object.keys(NAME_SLOTS);
+
+// Blocks that answer a name as text, or look one up in a way no slot covers: [opcode, word, whose names stay]. With a
+// word only when one of the block's menus says it (or a reporter may). Whose: 'all'; 'own' = those of the sprite with
+// the block (also its own sprite name); 'stage' = the backdrops; 'object' = those of the sprite chosen in "of".
+export const NAME_ANSWERS = {
+  sprites: [
+    ['sensing_getspritewithattrib', null, 'all'],
+    ['pmSensingExpansion_spriteName', null, 'own'],
+    ['pmEventsExpansion_focusedTarget', 'name', 'all'],
+    ['pmRays_rayResult', 'sprite', 'all'],
+    ['pmSpriteTree_parent', null, 'all'],
+    ['pmSpriteTree_children', null, 'all'],
+    ['HyperSense2SP_getNeighbors', null, 'all'],
+    ['SPlayering_getOwner', null, 'all'],
+    ['SPturboSkins_attSkin', 'users', 'all'],
+    ['ShovelUtils_getAllSprites', null, 'all']
+  ],
+  costumes: [
+    ['looks_costumenumbername', 'name', 'own'],
+    ['looks_backdropnumbername', 'name', 'stage'],
+    ['sensing_of', 'costume name', 'object'],
+    ['sensing_of', 'backdrop name', 'stage'],
+    ['lmsclonesplus_getThingOfClone', 'costume name', 'own'],
+    ['lmsclonesplus_getThingOfMainSprite', 'costume name', 'own'],
+    ['pmAnimation_frameCostume', null, 'own'],
+    ['MouseCursor_getCur', null, 'all'],
+    ['SPturboSkins_setCostumeSkin', null, 'all'], // "skin of" and "restore sprites with skin" use the name
+    ['penP_getTextureInShader', null, 'all'],
+    ['ShovelUtils_importImage', null, 'all'] // adds a costume with a name given while running
+  ],
+  sounds: [
+    ['ShovelUtils_importSound', null, 'all'], // add a sound with a name given while running
+    ['SPrecording2_saveRecording', null, 'all']
+  ],
+  broadcasts: [
+    ['pmEventsExpansion_messageName', null, 'all']
+  ]
+};
+// "set [costume] of" and "set [backdrop] of"
+const costumeSlot = (block) => block.opcode === 'sensing_set_of' && block.fields && block.fields.PROPERTY &&
+  ['costume', 'backdrop'].includes(String(block.fields.PROPERTY[0]));
+// Inputs that take such a name among other texts: Pen+ its own textures, Input Map "finger on <sprite>". A name written
+// there stays, a text made while the game runs keeps them all.
+export const LOOSE_SLOTS = {
+  sprites: (slot) => /^pmInputMap_((un)?bind\.INPUT|setMap\.MAP)$/.test(slot),
+  costumes: (slot) => /^penP_(createCubemap\.|\w+\.(tex|texture|costume)$)/.test(slot)
+};
+// Blocks whose branch or reporter runs as another sprite (Extra Controls' functions too): "own" names are then any sprite's
+const RUNS_ELSEWHERE = /^(control_run_as_sprite$|SPadvControl_)/;
+// Reporters that can only give a number (a costume or sound number then)
+const NUMBER_REPORTERS = new Set(['operator_add', 'operator_subtract', 'operator_multiply', 'operator_divide',
+  'operator_random', 'operator_round', 'operator_mod', 'operator_mathop', 'operator_length', 'data_lengthoflist',
+  'data_itemnumoflist', 'motion_xposition', 'motion_yposition', 'motion_direction', 'looks_size', 'sensing_timer',
+  'sensing_mousex', 'sensing_mousey', 'sound_volume']);
+const CORE_BLOCK = /^(argument|control|data|event|looks|motion|operator|procedures|sensing|sound)_/;
+const SHOWS_VARIABLE = new Set(['data_showvariable', 'data_showlist']);
+// Words some menu or block reads as something else than a name
+const SPECIAL_NAMES = new Set(['', 'stage', 'myself', 'mouse-pointer', 'edge', 'any', 'all', 'none', 'random', 'true',
+  'false', 'next costume', 'previous costume', 'random costume', 'next backdrop', 'previous backdrop',
+  'random backdrop']);
 
 const parseNames = (value) => {
   if (Array.isArray(value)) return value;
@@ -77,36 +198,6 @@ const eachBlock = (projectData, callback) => {
       if (block && !Array.isArray(block)) callback(block, target);
     }
   }
-};
-
-// An input that a reporter drives (not a plain shadow): the value is built at run time.
-const inputIsDynamic = (input) => Array.isArray(input) && (input[0] === 2 || input[0] === 3);
-
-// The first place a name of `names` sits that this file does NOT rewrite, or null. allowedFields is a set of
-// "opcode.FIELD"; the [11] broadcast primitive is a rename slot only when allowPrimitive is set. A plain [10] string
-// input is never a slot we rewrite, so a category whose name turns up there (an extension block that takes it as an
-// input, e.g. pmEventsExpansion_whenMsgReceived MSG) is left alone, and so is one that shares a value with a literal.
-const referencedOutside = (projectData, names, allowedFields, allowPrimitive) => {
-  let found = null;
-  eachBlock(projectData, (block) => {
-    if (found) return;
-    for (const [fieldName, field] of Object.entries(block.fields || {})) {
-      if (Array.isArray(field) && names.has(String(field[0])) && !allowedFields.has(block.opcode + '.' + fieldName)) {
-        found = block.opcode + '.' + fieldName;
-      }
-    }
-    for (const input of Object.values(block.inputs || {})) {
-      if (found || !Array.isArray(input)) continue;
-      const walk = (x) => {
-        if (found || !Array.isArray(x)) return;
-        if (x[0] === 10 && names.has(String(x[1]))) found = block.opcode + ' [10]';
-        else if (x[0] === 11 && !allowPrimitive && names.has(String(x[1]))) found = block.opcode + ' [11]';
-        for (const y of x) walk(y);
-      };
-      walk(input);
-    }
-  });
-  return found;
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -143,11 +234,11 @@ const makePool = (taken) => {
   };
 };
 
-// Collect every name already in the project, so no token ever equals one that stays readable or that the runtime
-// resolves by string.
+// Collect every name already in the project and every text in its blocks, so no token ever equals one that stays
+// readable, that the runtime resolves by string or that a block looks up without finding it (without case: hats do).
 const collectTaken = (projectData) => {
   const taken = new Set();
-  const add = (v) => { if (v !== undefined && v !== null) taken.add(String(v)); };
+  const add = (v) => { if (v !== undefined && v !== null) taken.add(String(v).toLowerCase()); };
   for (const target of projectData.targets) {
     add(target.name);
     for (const variable of Object.values(target.variables || {})) add(variable[0]);
@@ -156,7 +247,12 @@ const collectTaken = (projectData) => {
     for (const costume of target.costumes || []) add(costume.name);
     for (const sound of target.sounds || []) add(sound.name);
     for (const block of Object.values(target.blocks || {})) {
-      if (!block || Array.isArray(block) || !block.mutation) continue;
+      if (!block || Array.isArray(block)) continue;
+      for (const field of Object.values(block.fields || {})) if (Array.isArray(field)) add(field[0]);
+      for (const input of Object.values(block.inputs || {})) {
+        for (const part of Array.isArray(input) ? input : []) if (Array.isArray(part)) add(part[1]);
+      }
+      if (!block.mutation) continue;
       if (typeof block.mutation.proccode === 'string') add(block.mutation.proccode);
       for (const n of parseNames(block.mutation.argumentnames) || []) add(n);
     }
@@ -257,7 +353,7 @@ const renameProcedures = (projectData, pool) => {
   return {procedures: procMap.size, arguments: argMap.size, argumentsSafe};
 };
 
-const renameVariables = (projectData, pool) => {
+const renameVariables = (projectData, pool, customCode) => {
   const unsafeBlock = (() => {
     let found = null;
     eachBlock(projectData, (block) => {
@@ -283,7 +379,7 @@ const renameVariables = (projectData, pool) => {
   // names players can see or the engine reads as something else
   const kept = new Set(OF_PROPERTIES);
   for (const {name, cloud} of names) {
-    if (cloud || name.startsWith('☁')) kept.add(name);
+    if (cloud || name.startsWith('☁') || quotedIn(customCode, name)) kept.add(name);
   }
   for (const monitor of projectData.monitors || []) {
     const params = monitor.params || {};
@@ -332,101 +428,209 @@ const renameVariables = (projectData, pool) => {
   return {variables: varMap.size, variablesKept: kept.size - OF_PROPERTIES.size};
 };
 
-// --- broadcasts (global) ---------------------------------------------------------------------------------------
-const renameBroadcasts = (projectData, pool) => {
-  const names = new Set();
-  for (const target of projectData.targets) {
-    for (const name of Object.values(target.broadcasts || {})) names.add(String(name));
-  }
-  if (names.size === 0) return {broadcasts: 0};
-  let unsafe = null;
-  eachBlock(projectData, (block) => {
-    if (!unsafe && (block.opcode === 'event_broadcast' || block.opcode === 'event_broadcastandwait') &&
-      block.inputs && inputIsDynamic(block.inputs.BROADCAST_INPUT)) unsafe = block.opcode + ' (dynamic)';
-  });
-  unsafe = unsafe || referencedOutside(projectData, names, BROADCAST_FIELDS, true);
-  if (unsafe) return {broadcasts: 0, broadcastsSkippedFor: unsafe};
+// --- sprites, costumes and backdrops, sounds, broadcasts (section 506) -------------------------------------------
+// Names are compared without case: a broadcast "Go" also starts "when I receive go", and hats compare in capitals.
+const fold = (value) => String(value).toLowerCase();
 
-  const map = (name) => pool.get('bcast:' + name);
-  for (const target of projectData.targets) {
-    for (const [id, name] of Object.entries(target.broadcasts || {})) {
-      if (names.has(String(name))) target.broadcasts[id] = map(String(name));
+// What stands in an input: the texts written there (a typed text or number, a broadcast, a menu's choice) as
+// [holder, index], and the reporter that makes the value while the game runs, if there is one.
+const readInput = (input, blocks) => {
+  const written = [];
+  let reporter = null;
+  if (!Array.isArray(input)) return {written, reporter};
+  for (let i = 1; i < input.length; i++) {
+    const part = input[i];
+    if (Array.isArray(part)) {
+      if (part[0] === 12 || part[0] === 13) {
+        if (i === 1) reporter = 'variable';
+      } else {
+        written.push([part, 1]);
+      }
+      continue;
     }
-    for (const block of Object.values(target.blocks || {})) {
-      if (!block || Array.isArray(block)) continue;
-      const field = block.fields && block.fields.BROADCAST_OPTION;
-      if (Array.isArray(field) && names.has(String(field[0]))) field[0] = map(String(field[0]));
-      for (const input of Object.values(block.inputs || {})) {
-        if (!Array.isArray(input)) continue;
-        for (const part of input) {
-          if (Array.isArray(part) && part[0] === 11 && names.has(String(part[1]))) part[1] = map(String(part[1]));
+    const inner = typeof part === 'string' ? blocks[part] : null;
+    if (!inner) continue;
+    if (inner.shadow && !Array.isArray(inner) && Object.keys(inner.inputs || {}).length === 0 &&
+      !inner.opcode.startsWith('argument_')) {
+      for (const field of Object.values(inner.fields || {})) if (Array.isArray(field)) written.push([field, 0]);
+    } else if (i === 1) {
+      reporter = Array.isArray(inner) ? 'variable' : inner.opcode;
+    }
+  }
+  return {written, reporter};
+};
+
+// Every text in saved extension data, keys and data saved as JSON text included (pictures and sounds are not)
+const eachText = (value, callback) => {
+  if (typeof value === 'string') {
+    if (!value.startsWith('data:')) callback(value);
+  } else if (value && typeof value === 'object') {
+    for (const key of Object.keys(value)) {
+      if (!Array.isArray(value)) callback(key);
+      eachText(value[key], callback);
+    }
+  }
+};
+
+// Does the exporter's own JavaScript (packager option "Custom JavaScript") use this name?
+const quotedIn = (code, name) => Boolean(code) && ['"', "'", '`'].some((quote) => code.includes(quote + name + quote));
+
+const nameHolders = (projectData, kind) => {
+  if (kind === 'sprites') return projectData.targets.filter((target) => !target.isStage).map((target) => [target, 'name']);
+  if (kind === 'broadcasts') {
+    return projectData.targets.flatMap(({broadcasts}) => Object.keys(broadcasts || {}).map((id) => [broadcasts, id]));
+  }
+  return projectData.targets.flatMap((target) => (target[kind] || []).map((asset) => [asset, 'name']));
+};
+
+const renameAssets = (projectData, pool, customCode) => {
+  const {targets} = projectData;
+  const stage = targets.find((target) => target.isStage);
+  const kinds = {};
+  for (const kind of KINDS) {
+    const holders = nameHolders(projectData, kind);
+    kinds[kind] = {
+      holders, // the names themselves, then every slot that uses one
+      names: new Set(holders.map(([holder, key]) => String(holder[key]))),
+      kept: new Set(),
+      skippedFor: null
+    };
+  }
+  const keep = (kind, name) => kinds[kind].kept.add(fold(name));
+  const skip = (kind, reason) => {
+    if (!kinds[kind].skippedFor) kinds[kind].skippedFor = reason;
+  };
+  const keepNamesOf = (kind, target) => {
+    if (!target) return;
+    if (kind === 'sprites') keep(kind, target.name);
+    else for (const asset of target[kind] || []) keep(kind, asset.name);
+  };
+
+  // texts outside the slots: names equal to one of the core blocks' texts stay, and names an extension's text or
+  // saved data contains ("finger on Button", "Stage: backdrop1", JSON)
+  const plainTexts = new Set();
+  const extensionTexts = new Set();
+  const mention = (opcode, text) => (CORE_BLOCK.test(opcode) ? plainTexts : extensionTexts).add(fold(text));
+
+  // does a block run as another sprite than the one it is in? (also a My Blocks Plus block of another sprite)
+  const elsewhere = targets.some((target) => {
+    const blocks = Object.values(target.blocks || {}).filter((block) => block && !Array.isArray(block));
+    const proccodes = (opcode) => blocks.filter((block) => block.opcode === opcode && block.mutation)
+      .map((block) => block.mutation.proccode);
+    const own = new Set(proccodes('procedures_prototype'));
+    return blocks.some((block) => RUNS_ELSEWHERE.test(block.opcode)) ||
+      proccodes('procedures_call').some((proccode) => !own.has(proccode) && !KEPT_PROCCODES.has(proccode));
+  });
+  // inputs: {name: readInput()}, fields: [text]
+  const checkAnswers = (opcode, inputs, fields, target) => {
+    for (const kind of KINDS) {
+      for (const [answerer, word, whose] of NAME_ANSWERS[kind]) {
+        if (answerer !== opcode) continue;
+        const read = Object.values(inputs);
+        if (word !== null && !fields.includes(word) && !read.some(({written, reporter}) => reporter ||
+          written.some(([holder, index]) => String(holder[index]) === word))) continue;
+        if (whose === 'stage') {
+          keepNamesOf(kind, stage);
+        } else if (whose === 'own' && !elsewhere) {
+          keepNamesOf(kind, target);
+        } else if (whose === 'object' && inputs.OBJECT && !inputs.OBJECT.reporter) {
+          const objects = inputs.OBJECT.written.map(([holder, index]) => String(holder[index]));
+          targets.filter(({name}) => objects.includes(name)).forEach((object) => keepNamesOf(kind, object));
+        } else {
+          skip(kind, opcode);
         }
       }
     }
-  }
-  return {broadcasts: names.size};
-};
+  };
 
-// --- costumes and backdrops ------------------------------------------------------------------------------------
-const renameCostumes = (projectData, pool) => {
-  const names = new Set();
-  for (const target of projectData.targets) for (const costume of target.costumes || []) names.add(String(costume.name));
-  if (names.size === 0) return {costumes: 0};
-  let unsafe = null;
-  eachBlock(projectData, (block) => {
-    if (!unsafe && COSTUME_SURFACES(block)) unsafe = block.opcode;
-    for (const [opcode, inp] of Object.entries(COSTUME_DYNAMIC)) {
-      if (!unsafe && block.opcode === opcode && block.inputs && inputIsDynamic(block.inputs[inp])) unsafe = opcode + ' (dynamic)';
+  const shownVariables = new Set();
+  let showsVariables = false;
+  eachBlock(projectData, (block, target) => {
+    const {opcode} = block;
+    const ownShadow = block.shadow && Object.keys(block.inputs || {}).length === 0;
+    if (ownShadow || opcode.startsWith('argument_')) return; // a menu or typed text is read with the block it is in
+    const inputs = {};
+    for (const [name, input] of Object.entries(block.inputs || {})) inputs[name] = readInput(input, target.blocks);
+    const fields = Object.entries(block.fields || {}).filter(([, field]) => Array.isArray(field));
+    if (SHOWS_VARIABLE.has(opcode)) {
+      showsVariables = true;
+      for (const [, field] of fields) shownVariables.add(field[1]);
+    }
+    // Variables Expanded shows any variable
+    if (opcode.startsWith('DICandSPmonitorsPlus_')) showsVariables = 'any';
+    checkAnswers(opcode, inputs, fields.map(([, field]) => String(field[0])), target);
+
+    const takes = fields.map(([name, field]) => [name, [[field, 0]], null]);
+    for (const [name, {written, reporter}] of Object.entries(inputs)) takes.push([name, written, reporter]);
+    for (const [name, written, reporter] of takes) {
+      const slot = `${opcode}.${name}`;
+      const kind = KINDS.find((each) => NAME_SLOTS[each].has(slot)) ||
+        (name === 'VALUE' && costumeSlot(block) ? 'costumes' : null);
+      const looseKind = kind || KINDS.find((each) => LOOSE_SLOTS[each] && LOOSE_SLOTS[each](slot));
+      if (looseKind && reporter && !NUMBER_REPORTERS.has(reporter)) skip(looseKind, `${slot} (${reporter})`);
+      if (kind) {
+        kinds[kind].holders.push(...written);
+      } else if (!opcode.startsWith('data_') || inputs[name]) { // (not the name of a variable)
+        for (const [holder, index] of written) mention(opcode, holder[index]);
+      }
     }
   });
-  unsafe = unsafe || referencedOutside(projectData, names, COSTUME_FIELDS, false);
-  if (unsafe) return {costumes: 0, costumesSkippedFor: unsafe};
 
-  const map = (name) => pool.get('costume:' + name);
-  const stage = projectData.targets.find((t) => t.isStage);
-  const stageCostumes = new Set((stage && stage.costumes || []).map((c) => String(c.name)));
-  let renamed = 0;
-  for (const target of projectData.targets) {
-    const own = new Set((target.costumes || []).map((c) => String(c.name)));
-    for (const costume of target.costumes || []) { costume.name = map(String(costume.name)); renamed++; }
-    for (const block of Object.values(target.blocks || {})) {
-      if (!block || Array.isArray(block) || !block.fields) continue;
-      const cf = block.fields.COSTUME;
-      if (block.opcode === 'looks_costume' && Array.isArray(cf) && own.has(String(cf[0]))) cf[0] = map(String(cf[0]));
-      const bf = block.fields.BACKDROP;
-      if (block.opcode === 'looks_backdrops' && Array.isArray(bf) && stageCostumes.has(String(bf[0]))) bf[0] = map(String(bf[0]));
+  // monitors: a sprite's own variable is shown as "Sprite: variable"; any other text in one is read by its block
+  const targetByName = (name) => targets.find((target) => target.name === name);
+  for (const monitor of projectData.monitors || []) {
+    const params = Object.values(monitor.params || {}).filter((value) => typeof value === 'string');
+    const target = monitor.spriteName ? targetByName(monitor.spriteName) : stage;
+    checkAnswers(String(monitor.opcode), {}, params, target);
+    if (!/^data_/.test(monitor.opcode)) {
+      for (const text of params) mention(String(monitor.opcode), text);
+    }
+    if (!monitor.spriteName) continue;
+    if (monitor.visible !== false || showsVariables) keep('sprites', monitor.spriteName);
+    else kinds.sprites.holders.push([monitor, 'spriteName']);
+  }
+  for (const target of targets) {
+    const own = [...Object.keys(target.variables || {}), ...Object.keys(target.lists || {})];
+    if (own.some((id) => showsVariables === 'any' || shownVariables.has(id))) keep('sprites', target.name);
+  }
+  for (const holder of [projectData, ...targets]) {
+    for (const data of [holder.extensionData, holder.extensionStorage]) {
+      eachText(data, (text) => extensionTexts.add(fold(text)));
     }
   }
-  return {costumes: renamed};
-};
 
-// --- sounds ----------------------------------------------------------------------------------------------------
-const renameSounds = (projectData, pool) => {
-  const names = new Set();
-  for (const target of projectData.targets) for (const sound of target.sounds || []) names.add(String(sound.name));
-  if (names.size === 0) return {sounds: 0};
-  let unsafe = null;
-  eachBlock(projectData, (block) => {
-    for (const [opcode, inp] of Object.entries(SOUND_DYNAMIC)) {
-      if (!unsafe && block.opcode === opcode && block.inputs && inputIsDynamic(block.inputs[inp])) unsafe = opcode + ' (dynamic)';
+  const allExtensionTexts = [...extensionTexts].join('\n');
+  const summary = {};
+  for (const kind of KINDS) {
+    const {holders, names, kept, skippedFor} = kinds[kind];
+    if (skippedFor) {
+      summary[kind] = 0;
+      summary[kind + 'SkippedFor'] = skippedFor;
+      continue;
     }
-  });
-  unsafe = unsafe || referencedOutside(projectData, names, SOUND_FIELDS, false);
-  if (unsafe) return {sounds: 0, soundsSkippedFor: unsafe};
-
-  const map = (name) => pool.get('sound:' + name);
-  let renamed = 0;
-  for (const target of projectData.targets) {
-    const own = new Set((target.sounds || []).map((s) => String(s.name)));
-    for (const sound of target.sounds || []) { sound.name = map(String(sound.name)); renamed++; }
-    for (const block of Object.values(target.blocks || {})) {
-      if (!block || Array.isArray(block) || !block.fields) continue;
-      const sf = block.fields.SOUND_MENU;
-      if (block.opcode === 'sound_sounds_menu' && Array.isArray(sf) && own.has(String(sf[0]))) sf[0] = map(String(sf[0]));
+    // two names that differ only in case start the same hats but are found apart: only broadcasts may share a token
+    const spellings = new Map();
+    for (const name of names) spellings.set(fold(name), (spellings.get(fold(name)) || 0) + 1);
+    const map = new Map();
+    for (const name of names) {
+      const key = fold(name);
+      const stays = kept.has(key) || SPECIAL_NAMES.has(key) || plainTexts.has(key) ||
+        /^_.*_$/.test(name) || name.startsWith('{') || // "_mouse_"; a sprite looked up by JSON
+        !isNaN(name) || !isNaN(parseInt(name, 10)) || // also the number of a costume or sound
+        (kind !== 'broadcasts' && spellings.get(key) > 1) || fold(name.toUpperCase()) !== key ||
+        allExtensionTexts.includes(key) || quotedIn(customCode, name);
+      if (!stays) map.set(name, pool.get(`${kind}:${key}`));
     }
+    for (const [holder, key] of holders) {
+      const newName = map.get(String(holder[key]));
+      if (newName !== undefined) holder[key] = newName;
+    }
+    summary[kind] = map.size;
+    summary[kind + 'Kept'] = names.size - map.size;
   }
-  return {sounds: renamed};
+  return summary;
 };
+
 
 // --- comments (section 406 part 2) -----------------------------------------------------------------------------
 const stripComments = (projectData) => {
@@ -443,16 +647,15 @@ const stripComments = (projectData) => {
   return {comments: removed};
 };
 
-// Changes projectData (a parsed project.json) in place; answers what was obfuscated
-const renameNames = (projectData) => {
+// Changes projectData (a parsed project.json) in place; answers what was obfuscated.
+// customCode: the JavaScript the exporter adds to the game; names written there stay
+const renameNames = (projectData, customCode = '') => {
   if (!projectData || !Array.isArray(projectData.targets)) return null;
   const pool = makePool(collectTaken(projectData));
   const summary = Object.assign({},
     renameProcedures(projectData, pool),
-    renameVariables(projectData, pool),
-    renameBroadcasts(projectData, pool),
-    renameCostumes(projectData, pool),
-    renameSounds(projectData, pool),
+    renameVariables(projectData, pool, customCode),
+    renameAssets(projectData, pool, customCode),
     stripComments(projectData));
   summary.tokens = pool.size();
   return summary;

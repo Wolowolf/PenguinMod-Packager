@@ -100,7 +100,7 @@
       "string": "Turbo Mode"
     },
     "protectProject": {
-      "string": "Protect project (the download contains no project that opens in the editor and no usable costume or sound files: the scripts' code is made unreadable, custom block and variable names are replaced, and the data is encrypted; without it, scripts are compiled too and carry no blocks)"
+      "string": "Protect project (the download contains no project that opens in the editor and no usable costume or sound files: the scripts' code is made unreadable, the names of custom blocks, variables, sprites, costumes, sounds and broadcasts that players cannot see are replaced, and the data is encrypted; without it, scripts are compiled too and carry no blocks)"
     },
     "closeWhenStopped": {
       "string": "Close window when project stops",
