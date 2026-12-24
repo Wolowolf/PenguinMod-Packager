@@ -1,70 +1,216 @@
-// Desktop fork (section 399 / protect-encrypt): "Protect project". The project inside an exported game is
+// Desktop fork (section 399 / protect-encrypt, 505): "Protect project". The project inside an exported game is
 // encrypted with a key made for that export, so unzipping the download or opening its files gives no project the
-// editor opens and no usable costume/sound bytes (every asset rides inside the one encrypted blob). The game
-// decrypts it in memory just once, before loading it (never per frame). The key ships inside the game (it must, to
-// run), so this stops casual and automated copying; a determined reverse-engineer who lifts the key can still
-// decrypt. See PROJECT-PROTECTION-BRIEF.md.
+// editor opens and no usable costume/sound bytes. The game decrypts it in memory while loading (never per frame). The
+// key ships inside the game (it must, to run), so this stops casual and automated copying; a determined
+// reverse-engineer who lifts the key can still decrypt. See PROJECT-PROTECTION-BRIEF.md.
+//
+// The protected file (section 505): encrypted parts one after the other, then the encrypted index. Files that hardly
+// shrink (PNG, Opus, MP3 ...) are a part each, stored as they are; the others share parts of up to PART_SIZE, each a
+// zip with the one entry "a", so the browser unpacks many small files at once. Index: [[length of the part, 1 if it is
+// a zip, [name, size, name, size, ...]], ...]. Every part is AES-256-GCM (its 16-byte tag at the end), its nonce the
+// export's 8 random bytes and the part's number (the index: 0xffffffff).
+const PART_SIZE = 8 * 1024 * 1024;
 
-// Cipher: ChaCha20 (RFC 8439), a real stream cipher. Unlike the old xorshift128 keystream, its keystream cannot be
-// solved from known plaintext (a zip's header is predictable), so the bytes on disk give nothing without the key.
-// The same function encrypts (packager) and decrypts (the game: its source is written into the game's page), so it
-// must stay self-contained: no imports, nothing from outside its body. Decryption is one pass over the whole blob.
-// bytes: Uint8Array, changed in place. key: 44 numbers (0-255) — 32 key bytes then a 12-byte nonce.
-// Words are little-endian (every target of the packager is), matching ChaCha20's own serialisation.
-export const cipherProject = function (bytes, key) {
-  const rotl = (x, n) => ((x << n) | (x >>> (32 - n))) >>> 0;
-  const le = (i) => (key[i] | (key[i + 1] << 8) | (key[i + 2] << 16) | (key[i + 3] << 24)) >>> 0;
-  // state words 0-3 are the ChaCha constants "expand 32-byte k"; 4-11 the key; 12 the counter; 13-15 the nonce.
-  const j0 = 0x61707865, j1 = 0x3320646e, j2 = 0x79622d32, j3 = 0x6b206574;
-  const k0 = le(0), k1 = le(4), k2 = le(8), k3 = le(12), k4 = le(16), k5 = le(20), k6 = le(24), k7 = le(28);
-  const n0 = le(32), n1 = le(36), n2 = le(40);
-  const length = bytes.length;
-  const words = (bytes.byteOffset & 3) === 0 ? new Uint32Array(bytes.buffer, bytes.byteOffset, length >> 2) : null;
-  const ks = new Uint32Array(16);
-  const ksb = new Uint8Array(ks.buffer);
-  let counter = 0;
-  for (let pos = 0; pos < length; pos += 64) {
-    let x0 = j0, x1 = j1, x2 = j2, x3 = j3, x4 = k0, x5 = k1, x6 = k2, x7 = k3,
-        x8 = k4, x9 = k5, x10 = k6, x11 = k7, x12 = counter, x13 = n0, x14 = n1, x15 = n2;
-    for (let r = 0; r < 10; r++) {
-      x0 = (x0 + x4) >>> 0; x12 = rotl(x12 ^ x0, 16); x8 = (x8 + x12) >>> 0; x4 = rotl(x4 ^ x8, 12); x0 = (x0 + x4) >>> 0; x12 = rotl(x12 ^ x0, 8); x8 = (x8 + x12) >>> 0; x4 = rotl(x4 ^ x8, 7);
-      x1 = (x1 + x5) >>> 0; x13 = rotl(x13 ^ x1, 16); x9 = (x9 + x13) >>> 0; x5 = rotl(x5 ^ x9, 12); x1 = (x1 + x5) >>> 0; x13 = rotl(x13 ^ x1, 8); x9 = (x9 + x13) >>> 0; x5 = rotl(x5 ^ x9, 7);
-      x2 = (x2 + x6) >>> 0; x14 = rotl(x14 ^ x2, 16); x10 = (x10 + x14) >>> 0; x6 = rotl(x6 ^ x10, 12); x2 = (x2 + x6) >>> 0; x14 = rotl(x14 ^ x2, 8); x10 = (x10 + x14) >>> 0; x6 = rotl(x6 ^ x10, 7);
-      x3 = (x3 + x7) >>> 0; x15 = rotl(x15 ^ x3, 16); x11 = (x11 + x15) >>> 0; x7 = rotl(x7 ^ x11, 12); x3 = (x3 + x7) >>> 0; x15 = rotl(x15 ^ x3, 8); x11 = (x11 + x15) >>> 0; x7 = rotl(x7 ^ x11, 7);
-      x0 = (x0 + x5) >>> 0; x15 = rotl(x15 ^ x0, 16); x10 = (x10 + x15) >>> 0; x5 = rotl(x5 ^ x10, 12); x0 = (x0 + x5) >>> 0; x15 = rotl(x15 ^ x0, 8); x10 = (x10 + x15) >>> 0; x5 = rotl(x5 ^ x10, 7);
-      x1 = (x1 + x6) >>> 0; x12 = rotl(x12 ^ x1, 16); x11 = (x11 + x12) >>> 0; x6 = rotl(x6 ^ x11, 12); x1 = (x1 + x6) >>> 0; x12 = rotl(x12 ^ x1, 8); x11 = (x11 + x12) >>> 0; x6 = rotl(x6 ^ x11, 7);
-      x2 = (x2 + x7) >>> 0; x13 = rotl(x13 ^ x2, 16); x8 = (x8 + x13) >>> 0; x7 = rotl(x7 ^ x8, 12); x2 = (x2 + x7) >>> 0; x13 = rotl(x13 ^ x2, 8); x8 = (x8 + x13) >>> 0; x7 = rotl(x7 ^ x8, 7);
-      x3 = (x3 + x4) >>> 0; x14 = rotl(x14 ^ x3, 16); x9 = (x9 + x14) >>> 0; x4 = rotl(x4 ^ x9, 12); x3 = (x3 + x4) >>> 0; x14 = rotl(x14 ^ x3, 8); x9 = (x9 + x14) >>> 0; x4 = rotl(x4 ^ x9, 7);
-    }
-    ks[0] = (x0 + j0) >>> 0; ks[1] = (x1 + j1) >>> 0; ks[2] = (x2 + j2) >>> 0; ks[3] = (x3 + j3) >>> 0;
-    ks[4] = (x4 + k0) >>> 0; ks[5] = (x5 + k1) >>> 0; ks[6] = (x6 + k2) >>> 0; ks[7] = (x7 + k3) >>> 0;
-    ks[8] = (x8 + k4) >>> 0; ks[9] = (x9 + k5) >>> 0; ks[10] = (x10 + k6) >>> 0; ks[11] = (x11 + k7) >>> 0;
-    ks[12] = (x12 + counter) >>> 0; ks[13] = (x13 + n0) >>> 0; ks[14] = (x14 + n1) >>> 0; ks[15] = (x15 + n2) >>> 0;
-    counter = (counter + 1) >>> 0;
-    const end = pos + 64 <= length ? pos + 64 : length;
-    if (words && end - pos === 64) {
-      const w = pos >> 2;
-      words[w] ^= ks[0]; words[w + 1] ^= ks[1]; words[w + 2] ^= ks[2]; words[w + 3] ^= ks[3];
-      words[w + 4] ^= ks[4]; words[w + 5] ^= ks[5]; words[w + 6] ^= ks[6]; words[w + 7] ^= ks[7];
-      words[w + 8] ^= ks[8]; words[w + 9] ^= ks[9]; words[w + 10] ^= ks[10]; words[w + 11] ^= ks[11];
-      words[w + 12] ^= ks[12]; words[w + 13] ^= ks[13]; words[w + 14] ^= ks[14]; words[w + 15] ^= ks[15];
-    } else {
-      for (let i = pos; i < end; i++) bytes[i] ^= ksb[i - pos];
-    }
+const concat = (list) => {
+  const result = new Uint8Array(list.reduce((size, data) => size + data.length, 0));
+  let position = 0;
+  for (const data of list) {
+    result.set(data, position);
+    position += data.length;
   }
-  return bytes;
+  return result;
 };
 
-// A fresh 256-bit key and 96-bit nonce for one export (44 random bytes). Runs in the packager only.
-export const makeProjectKey = () => {
+// bytes: the project (a zip, or any other project file). Returns {bytes, key}: the protected file, and 44 bytes for
+// the game: the 32-byte key, the 8 nonce bytes and the length of the encrypted index. Runs in the packager only.
+export const protectProject = async (bytes, JSZip) => {
+  const parts = []; // [data, 1 if a zip, names and sizes]
+  const addZip = async (files) => {
+    const names = [];
+    for (const {name, data} of files) names.push(name, data.length);
+    const zip = new JSZip();
+    zip.file('a', concat(files.map((file) => file.data)));
+    parts.push([await zip.generateAsync({type: 'uint8array', compression: 'DEFLATE'}), 1, names]);
+  };
+  if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
+    const zip = await JSZip.loadAsync(bytes);
+    let shared = [];
+    let sharedSize = 0;
+    for (const entry of Object.values(zip.files)) {
+      if (entry.dir) continue;
+      const file = {name: entry.name.replace(/^.*\//, ''), data: await entry.async('uint8array')};
+      const packedSize = entry._data.compressedSize;
+      if (file.name === 'project.json') {
+        // a part of its own: the game needs it before everything else
+        await addZip([file]);
+      } else if (packedSize > file.data.length * 0.95) {
+        parts.push([file.data, 0, [file.name, file.data.length]]);
+      } else {
+        shared.push(file);
+        sharedSize += file.data.length;
+        if (sharedSize >= PART_SIZE) {
+          await addZip(shared);
+          shared = [];
+          sharedSize = 0;
+        }
+      }
+    }
+    if (shared.length) await addZip(shared);
+  } else {
+    parts.push([bytes, 0, ['project.json', bytes.length]]);
+  }
+
   const key = new Uint8Array(44);
   crypto.getRandomValues(key);
-  return Array.from(key);
+  const cryptoKey = await crypto.subtle.importKey('raw', key.slice(0, 32), 'AES-GCM', false, ['encrypt']);
+  const encrypt = async (data, number) => {
+    const iv = new Uint8Array(12);
+    iv.set(key.subarray(32, 40));
+    new DataView(iv.buffer).setUint32(8, number);
+    return new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, cryptoKey, data));
+  };
+  const encrypted = [];
+  for (let i = 0; i < parts.length; i++) encrypted.push(await encrypt(parts[i][0], i));
+  const index = parts.map((part, i) => [encrypted[i].length, part[1], part[2]]);
+  encrypted.push(await encrypt(new TextEncoder().encode(JSON.stringify(index)), 0xffffffff));
+  new DataView(key.buffer).setUint32(40, encrypted[parts.length].length);
+
+  return {bytes: concat(encrypted), key};
+};
+
+// Opens the protected file in the game: resolves to read(name), which decrypts a file when the engine asks for it and
+// resolves to its bytes (null: there is no such file). Its source is written into the game's page, so it must stay
+// self-contained: nothing from outside its body, and no syntax the build turns into calls of its helper functions
+// (destructuring, spread, for-of, async, ?.).
+// The browser's own AES (hardware, beside the main thread) needs a secure page (https, file, localhost); on plain http
+// the JavaScript one below does the same, without checking the tags.
+export const openProtectedProject = function (bytes, key, JSZip) {
+  const tagSize = 16;
+  const indexLength = new DataView(key.buffer, key.byteOffset).getUint32(40);
+  const subtle = typeof crypto === 'object' && crypto.subtle;
+  let decrypt;
+  if (subtle) {
+    const cryptoKey = subtle.importKey('raw', key.slice(0, 32), 'AES-GCM', false, ['decrypt']);
+    decrypt = (data, iv) => cryptoKey
+      .then((k) => subtle.decrypt({name: 'AES-GCM', iv: iv}, k, data))
+      .then((buffer) => new Uint8Array(buffer));
+  } else {
+    // AES-256 in counter mode, words little-endian (every target of the packager is): S-box, round tables, round keys
+    const S = new Uint8Array(256);
+    const T0 = new Int32Array(256), T1 = new Int32Array(256), T2 = new Int32Array(256), T3 = new Int32Array(256);
+    let p = 1, q = 1;
+    do {
+      p = (p ^ (p << 1) ^ (p & 0x80 ? 0x11b : 0)) & 255;
+      q ^= q << 1; q ^= q << 2; q ^= q << 4; q &= 255;
+      if (q & 0x80) q ^= 9;
+      const x = q * 0x101;
+      S[p] = x ^ (x >> 7) ^ (x >> 6) ^ (x >> 5) ^ (x >> 4) ^ 0x63;
+    } while (p !== 1);
+    S[0] = 0x63;
+    for (let i = 0; i < 256; i++) {
+      const s = S[i], s2 = (s << 1) ^ (s & 0x80 ? 0x11b : 0);
+      const t = s2 | (s << 8) | (s << 16) | ((s ^ s2) << 24);
+      T0[i] = t; T1[i] = (t << 8) | (t >>> 24); T2[i] = (t << 16) | (t >>> 16); T3[i] = (t << 24) | (t >>> 8);
+    }
+    const sub = (w) => S[w & 255] | (S[(w >>> 8) & 255] << 8) | (S[(w >>> 16) & 255] << 16) | (S[w >>> 24] << 24);
+    const k = new Int32Array(60);
+    k.set(new Int32Array(key.slice(0, 32).buffer));
+    for (let i = 8, rcon = 1; i < 60; i++) {
+      let w = k[i - 1];
+      if (i % 8 === 0) {
+        w = sub((w >>> 8) | (w << 24)) ^ rcon;
+        rcon <<= 1;
+      } else if (i % 8 === 4) w = sub(w);
+      k[i] = k[i - 8] ^ w;
+    }
+    decrypt = (data, iv) => {
+      const result = data.slice(0, data.length - tagSize);
+      const length = result.length;
+      const words = new Int32Array(result.buffer, 0, length >> 2);
+      const n = new Int32Array(iv.buffer);
+      const out = new Int32Array(4), outBytes = new Uint8Array(out.buffer);
+      // GCM encrypts from counter 2 on (1 makes the tag); the counter is big-endian
+      for (let pos = 0, count = 2; pos < length; pos += 16, count++) {
+        let a = n[0] ^ k[0], b = n[1] ^ k[1], c = n[2] ^ k[2];
+        let d = ((count << 24) | ((count & 0xff00) << 8) | ((count >>> 8) & 0xff00) | (count >>> 24)) ^ k[3];
+        for (let r = 4; r < 56; r += 4) {
+          const a2 = T0[a & 255] ^ T1[(b >>> 8) & 255] ^ T2[(c >>> 16) & 255] ^ T3[d >>> 24] ^ k[r];
+          const b2 = T0[b & 255] ^ T1[(c >>> 8) & 255] ^ T2[(d >>> 16) & 255] ^ T3[a >>> 24] ^ k[r + 1];
+          const c2 = T0[c & 255] ^ T1[(d >>> 8) & 255] ^ T2[(a >>> 16) & 255] ^ T3[b >>> 24] ^ k[r + 2];
+          d = T0[d & 255] ^ T1[(a >>> 8) & 255] ^ T2[(b >>> 16) & 255] ^ T3[c >>> 24] ^ k[r + 3];
+          a = a2; b = b2; c = c2;
+        }
+        out[0] = (S[a & 255] | (S[(b >>> 8) & 255] << 8) | (S[(c >>> 16) & 255] << 16) | (S[d >>> 24] << 24)) ^ k[56];
+        out[1] = (S[b & 255] | (S[(c >>> 8) & 255] << 8) | (S[(d >>> 16) & 255] << 16) | (S[a >>> 24] << 24)) ^ k[57];
+        out[2] = (S[c & 255] | (S[(d >>> 8) & 255] << 8) | (S[(a >>> 16) & 255] << 16) | (S[b >>> 24] << 24)) ^ k[58];
+        out[3] = (S[d & 255] | (S[(a >>> 8) & 255] << 8) | (S[(b >>> 16) & 255] << 16) | (S[c >>> 24] << 24)) ^ k[59];
+        if (pos + 16 <= length) {
+          const w = pos >> 2;
+          words[w] ^= out[0]; words[w + 1] ^= out[1]; words[w + 2] ^= out[2]; words[w + 3] ^= out[3];
+        } else {
+          for (let i = pos; i < length; i++) result[i] ^= outBytes[i - pos];
+        }
+      }
+      return Promise.resolve(result);
+    };
+  }
+
+  const readPart = (start, length, number) => {
+    const iv = new Uint8Array(12);
+    iv.set(key.subarray(32, 40));
+    new DataView(iv.buffer).setUint32(8, number);
+    return decrypt(bytes.subarray(start, start + length), iv);
+  };
+  // the one entry of a part that is a zip; JSZip where the browser cannot unpack by itself
+  const unzip = (data) => {
+    let unpacker;
+    try {
+      unpacker = new DecompressionStream('deflate-raw');
+    } catch (e) {
+      return JSZip.loadAsync(data).then((zip) => zip.file('a').async('uint8array'));
+    }
+    const view = new DataView(data.buffer, data.byteOffset);
+    const start = 30 + view.getUint16(26, true) + view.getUint16(28, true);
+    const packed = data.subarray(start, start + view.getUint32(18, true));
+    return new Response(new Blob([packed]).stream().pipeThrough(unpacker))
+      .arrayBuffer()
+      .then((buffer) => new Uint8Array(buffer));
+  };
+
+  return readPart(bytes.length - indexLength, indexLength, 0xffffffff).then((data) => {
+    const index = JSON.parse(new TextDecoder().decode(data));
+    const files = new Map(); // name -> its reader
+    let position = 0;
+    index.forEach((part, number) => {
+      const start = position;
+      position += part[0];
+      const names = part[2];
+      if (!part[1]) {
+        files.set(names[0], () => readPart(start, part[0], number));
+        return;
+      }
+      // unpacked once, for the first of its files that is asked for
+      let content = null;
+      let at = 0;
+      for (let i = 0; i < names.length; i += 2) {
+        const from = at;
+        at += names[i + 1];
+        const to = at;
+        files.set(names[i], () => {
+          if (!content) content = readPart(start, part[0], number).then(unzip);
+          return content.then((all) => all.slice(from, to));
+        });
+      }
+    });
+    return (name) => {
+      const read = files.get(name);
+      return read ? read() : Promise.resolve(null);
+    };
+  });
 };
 
 // The game carries the key as bytes decoded from a string, not a plain number array, so a copier cannot lift it
-// with a simple pattern and replay a reversal (the old scramble could be undone that way). atob needs no secure
-// context, so it works on plain-http pages where WebCrypto does not.
+// with a simple pattern and replay a reversal (the old scramble could be undone that way).
 export const projectKeyLiteral = (key) =>
   `Uint8Array.from(atob(${JSON.stringify(btoa(String.fromCharCode.apply(null, key)))}),c=>c.charCodeAt(0))`;
 

@@ -16,7 +16,7 @@ import encodeBigString from './encode-big-string';
 import {bakeBackdrops} from './bake-backdrops';
 import {compressTextures, transcoderScript} from './gpu-textures';
 import {compressSounds} from './compress-sounds';
-import {cipherProject, makeProjectKey, projectKeyLiteral, PROTECTED_PROJECT_FILE, electronDebugGuard} from './protect-project';
+import {protectProject, openProtectedProject, projectKeyLiteral, PROTECTED_PROJECT_FILE, electronDebugGuard} from './protect-project';
 import renameNames from './rename-names';
 import {ensureTargetIds, applyCompiledTable} from './compiled-export';
 
@@ -1085,10 +1085,6 @@ cd "$(dirname "$0")"
       })`;
     }
 
-    if (this.projectKey) {
-      getProjectDataFunction = `() => (${getProjectDataFunction})().then((data) => (${cipherProject})(data instanceof Uint8Array ? data : new Uint8Array(data), ${projectKeyLiteral(this.projectKey)}))`;
-    }
-
     result.push(`
     <script>
       const getProjectData = (function() {
@@ -1096,7 +1092,36 @@ cd "$(dirname "$0")"
         storage.onprogress = (total, loaded) => {
           setProgress(interpolate(${storageProgressStart}, ${storageProgressEnd}, loaded / total));
         };
-        ${isZip ? `
+        ${this.projectKey ? `
+        let read; // section 505: decrypts a file when the engine asks for it (protect-project.js)
+        // Allow the protected file to be GC'd after project loads
+        vm.runtime.on('PROJECT_LOADED', () => (read = null));
+        storage.addHelper({
+          load: (assetType, assetId, dataFormat) => {
+            if (!read) {
+              throw new Error('The project file is not loaded or has been closed');
+            }
+            const name = assetId + '.' + dataFormat;
+            return read(name).then((data) => {
+              if (!data) {
+                throw new Error('Asset is not in the project: ' + name);
+              }
+              return storage.createAsset(assetType, dataFormat, data, assetId);
+            });
+          }
+        });
+        return () => (${getProjectDataFunction})()
+          .then((data) => (${openProtectedProject})(data instanceof Uint8Array ? data : new Uint8Array(data), ${projectKeyLiteral(this.projectKey)}, Scaffolding.JSZip))
+          .then((opened) => {
+            read = opened;
+            return read('project.json');
+          })
+          .then((data) => {
+            if (!data) {
+              throw new Error('project.json is not in the project');
+            }
+            return data.buffer;
+          });` : isZip ? `
         let zip;
         // Allow zip to be GC'd after project loads
         vm.runtime.on('PROJECT_LOADED', () => (zip = null));
@@ -1424,8 +1449,10 @@ cd "$(dirname "$0")"
     if (withCompiler) this.script += this.compilerScript;
     // section 399 / protect-encrypt: the game carries the project (with its assets) encrypted (protect-project.js)
     if (this.options.protectProject) {
-      this.projectKey = makeProjectKey();
-      this.project = {...this.project, arrayBuffer: cipherProject(new Uint8Array(this.project.arrayBuffer.slice(0)), this.projectKey).buffer};
+      const {bytes: protectedBytes, key} = await protectProject(new Uint8Array(this.project.arrayBuffer), await getJSZip());
+      this.projectKey = key;
+      this.project = {...this.project, arrayBuffer: protectedBytes.buffer};
+      this.ensureNotAborted();
     }
     const html = encodeBigString`<!DOCTYPE html>
 <!-- Created with ${WEBSITE} -->
