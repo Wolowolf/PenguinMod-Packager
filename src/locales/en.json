@@ -71,6 +71,9 @@
     "gpuTextures": {
       "string": "Compressing images for the graphics card ({complete}/{total})"
     },
+    "compressSounds": {
+      "string": "Compressing sounds ({complete}/{total})"
+    },
     "loadingAssets": {
       "string": "Downloading assets ({complete}/{total})"
     },
@@ -395,6 +398,9 @@
     },
     "gpuTextures": {
       "string": "Compress large images for the graphics card (less video memory, slight quality loss)"
+    },
+    "compressSounds": {
+      "string": "Compress sounds (smaller file, slight quality loss)"
     },
     "maxTextureDimension": {
       "string": "Increase max vector costume resolution to make large costumes look better. May increase memory use and cause crashes."

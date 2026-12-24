@@ -15,6 +15,7 @@ import {removeDefaultFonts, optiCompress} from './compressor';
 import encodeBigString from './encode-big-string';
 import {bakeBackdrops} from './bake-backdrops';
 import {compressTextures, transcoderScript} from './gpu-textures';
+import {compressSounds} from './compress-sounds';
 import {cipherProject, makeProjectKey, projectKeyLiteral, PROTECTED_PROJECT_FILE, electronDebugGuard} from './protect-project';
 import renameNames from './rename-names';
 import {ensureTargetIds, applyCompiledTable} from './compiled-export';
@@ -1379,6 +1380,13 @@ cd "$(dirname "$0")"
           this.script += '\n' + await transcoderScript();
         }
       }
+      // section 504: sounds as Opus files where that is smaller
+      if (this.options.compressSounds) {
+        this.soundReport = await compressSounds(zip, (detail) => {
+          this.dispatchEvent(new CustomEvent('compress-sounds', {detail}));
+        }, () => this.ensureNotAborted());
+        if (this.soundReport.length) changed = true;
+      }
       if (changed) {
         this.project = {...this.project, arrayBuffer: await zip.generateAsync({type: 'arraybuffer', compression: 'DEFLATE'})};
       }
@@ -1978,6 +1986,7 @@ Packager.DEFAULT_OPTIONS = () => ({
   maxTextureDimension: 2048,
   backdropBake: '4k',
   gpuTextures: false,
+  compressSounds: true,
   protectProject: true
 });
 

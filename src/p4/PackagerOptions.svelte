@@ -147,7 +147,8 @@
     $options.packagedRuntime !== defaultOptions.packagedRuntime ||
     $options.maxTextureDimension !== defaultOptions.maxTextureDimension ||
     $options.backdropBake !== defaultOptions.backdropBake ||
-    $options.gpuTextures !== defaultOptions.gpuTextures
+    $options.gpuTextures !== defaultOptions.gpuTextures ||
+    $options.compressSounds !== defaultOptions.compressSounds
   );
 
   const automaticallyCenterCursor = () => {
@@ -207,6 +208,10 @@
     packager.addEventListener('gpu-textures', ({detail}) => {
       task.setProgressText($_('progress.gpuTextures').replace('{complete}', detail.done).replace('{total}', detail.total));
       task.setProgress(detail.total ? detail.done / detail.total : 1);
+    });
+    packager.addEventListener('compress-sounds', ({detail}) => {
+      task.setProgressText($_('progress.compressSounds').replace('{complete}', detail.done).replace('{total}', detail.total));
+      task.setProgress(detail.done / detail.total);
     });
     packager.addEventListener('zip-progress', ({detail}) => {
       task.setProgressText($_('progress.compressingProject'));
@@ -654,6 +659,12 @@
       <label class="option">
         <input type="checkbox" bind:checked={$options.gpuTextures}>
         {$_('options.gpuTextures')}
+      </label>
+
+      <!-- section 504: sounds as Opus files where that is smaller -->
+      <label class="option">
+        <input type="checkbox" bind:checked={$options.compressSounds}>
+        {$_('options.compressSounds')}
       </label>
 
       <!-- svelte-ignore a11y-label-has-associated-control -->
