@@ -6,6 +6,7 @@ import {BitmapAdapter} from 'scratch-svg-renderer';
 import JSZip from 'jszip';
 
 import {EventTarget} from 'scratch-vm/src/web-shared/event-target';
+import compilerParts from './compiler-parts';
 import VideoProvider from 'scratch-vm/src/web-shared/video-provider';
 import Question from './question';
 import {ListMonitor, VariableMonitor} from './monitor';
@@ -40,6 +41,8 @@ class Scaffolding extends EventTarget {
     this.editableLists = false;
     this.shouldConnectPeripherals = true;
     this.usePackagedRuntime = false;
+    // PenguinMod Desktop (section 503): true in a page that compiles scripts (its script then has the "compiler" chunk)
+    this.withCompiler = false;
 
     this.messages = defaultMessages;
 
@@ -483,7 +486,8 @@ class Scaffolding extends EventTarget {
   }
 
   loadProject (data) {
-    return this.vm.loadProject(data)
+    return (this.withCompiler ? compilerParts.load() : Promise.resolve())
+      .then(() => this.vm.loadProject(data))
       .then(() => {
         // PenguinMod Desktop (Section 30): no cloud provider, so cloud variables work like normal ones.
         this.renderer.draw();

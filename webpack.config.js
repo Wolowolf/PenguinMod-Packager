@@ -127,6 +127,8 @@ const makeScaffolding = () => ({
     modules: [path.resolve(__dirname, 'src', 'build', 'inline-worker-loader'), 'node_modules'],
   },
   plugins: [
+    // PenguinMod Desktop (section 503): the engine's compiler is a chunk of its own, left out of games (compiler-parts.js)
+    new webpack.NormalModuleReplacementPlugin(/[\\/]compiler[\\/]parts$/, path.resolve(__dirname, 'src', 'scaffolding', 'compiler-parts.js')),
     ...(buildId ? [new AddBuildIDToOutputPlugin(buildId)] : []),
     ...(process.env.BUNDLE_ANALYZER === 'scaffolding' ? [new BundleAnalyzerPlugin()] : [])
   ]

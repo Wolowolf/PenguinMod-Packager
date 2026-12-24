@@ -1,12 +1,12 @@
-// Desktop fork (section 404): with "Protect project" on, the exported game carries its scripts compiled and no
-// blocks. packager.js compileScripts loads the project in the game's own engine (a hidden frame running the same
+// Desktop fork (section 404; section 503: every export, not only with "Protect project"): the exported game carries
+// its scripts compiled and no blocks, and leaves out the engine's compiler. packager.js compileScripts loads the project in the game's own engine (a hidden frame running the same
 // scaffolding script and settings as the game) and asks it for the compiled table (scratch-vm
 // src/compiler/compiled-table.js: every hat script and monitor, by target id). applyCompiledTable then empties every
 // target's blocks and puts the table into project.json as `pmCompiled`; the game's engine takes its scripts from
 // there instead of compiling (section 405: also what extensions read of their blocks while running, so every project
-// can go without blocks). Only a project that could not be compiled here (`{error}`) keeps its blocks (still scrambled
-// and renamed, as before).
-// Section 408 (parts 4-6 of Protect project): the compiled code is obfuscated here, in the packager, with no VM or
+// can go without blocks). Only a project that could not be compiled here (`{error}`) keeps its blocks, and its game
+// the compiler (still scrambled and renamed with "Protect project", as before).
+// Section 408 (parts 4-6 of Protect project): with it on, the compiled code is obfuscated here, in the packager, with no VM or
 // compiler change (the engine runs the obfuscated code unchanged): its string literals move into a lookup table
 // decoded once when a script is first evaluated (never per frame), the code is minified and its table keys shortened,
 // and decoy variables, broadcasts and dead functions are added. See obfuscate() below.
@@ -295,10 +295,16 @@ const obfuscate = (projectData, table) => {
 
 // ---------------------------------------------------------------------------------------------------------------
 
-// Puts the compiled table into the project and removes its blocks. Returns what was done, for the report.
-export const applyCompiledTable = (projectData, table) => {
+// Puts the compiled table into the project and removes its blocks (protect: also obfuscates the code). Returns what was
+// done, for the report.
+export const applyCompiledTable = (projectData, table, protect) => {
   if (!table || table.v !== 1) {
     return {compiled: false, kept: [table && table.error ? table.error : 'not compiled']};
+  }
+  // section 503: the game has no compiler to fall back on, so every sprite's scripts must be here
+  const missing = (projectData.targets || []).filter((target) => !table.targets[target.id]);
+  if (missing.length) {
+    return {compiled: false, kept: missing.map((target) => `no compiled scripts for ${target.name}`)};
   }
   let scripts = 0;
   let failed = 0;
@@ -308,7 +314,8 @@ export const applyCompiledTable = (projectData, table) => {
       if (code.failed) failed++;
     }
   }
-  obfuscate(projectData, table);
+  if (protect) obfuscate(projectData, table);
+  else table.sources = table.sources.map(stripSelfLog);
   for (const target of projectData.targets || []) {
     target.blocks = {};
     // a comment kept by the minifier (project settings, gamepad) no longer has a block to sit on

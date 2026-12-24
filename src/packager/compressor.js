@@ -44,14 +44,6 @@ export const optiCompress = (code, options) => {
   const builtIns = options.project.analysis.builtInExts;
   const BLANK_PACK = 'function(A,e,t){},';
 
-  /* remove some lingering vm comments/spacing */
-  const vmCommentSec = code.indexOf('+="let stuckCounter = 0;');
-  const vmCommentSecEnd = code.indexOf('("executeInCompatibilityLayer")&&!e.includes("const waitPromise")');
-  const vmCompiler = code.substring(vmCommentSec, vmCommentSecEnd);
-  const vmCompilerCleansed = vmCompiler.replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/[\r\n]+\s*/g, '').replace(/\s{2,}/g, ' ');
-  code = code.replace(vmCompiler, vmCompilerCleansed);
-
   /* remove translate extension json map if not used */
   if (
     !builtIns.includes('translate') ||
@@ -126,22 +118,24 @@ export const optiCompress = (code, options) => {
     const classIndex = code.indexOf(extCode);
     const before = code.slice(0, classIndex);
 
-    const boundaryRegex = id === 'oddMessage' ? /},\s*function\s*\(\s*A\s*,\s*e\s*\)\s*{/g
-      : /},\s*function\s*\(\s*A\s*,\s*e\s*,\s*t\s*\)\s*{/g;
+    // (section 503: whatever names the minifier gave the parameters; they change with the code)
+    const boundaryRegex = id === 'oddMessage' ? /},\s*function\s*\(\s*\w+\s*,\s*\w+\s*\)\s*{/g
+      : /},\s*function\s*\(\s*\w+\s*,\s*\w+\s*,\s*\w+\s*\)\s*{/g;
     let match, start = -1;
     while ((match = boundaryRegex.exec(before)) !== null) {
       if (match.index < classIndex) start = match.index + 1;
     }
-    if (start === -1) return extCode;
+    if (start === -1) return null;
 
     const after = code.slice(classIndex + extCode.length);
     const endMatch = after.indexOf('},');
-    if (endMatch === -1) return extCode;
+    if (endMatch === -1) return null;
     const end = classIndex + extCode.length + endMatch + 2;
 
     let wrapped = code.slice(start + 1, end);
-    if (wrapped.includes('function(A,e){A.exports=class{')) {
-      wrapped = wrapped.substring(0, wrapped.indexOf('function(A,e){A.exports=class{'));
+    const nextClass = wrapped.search(/function\((\w+),\w+\)\{\1\.exports=class\{/);
+    if (nextClass !== -1) {
+      wrapped = wrapped.substring(0, nextClass);
     } else if (wrapped.includes('function(module,exports,__webpack_require__){')) {
       wrapped = wrapped.substring(0, wrapped.indexOf('function(module,exports,__webpack_require__){'));
     }
@@ -189,7 +183,7 @@ export const optiCompress = (code, options) => {
     if (!ext) continue;
     if (!builtIns.includes(id)) {
       const wrap = getExtWrapper(ext, id);
-      if (wrap.startsWith(BLANK_PACK)) continue;
+      if (!wrap || wrap.startsWith(BLANK_PACK)) continue;
       code = code.replace(wrap, BLANK_PACK);
     }
   }

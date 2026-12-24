@@ -298,7 +298,15 @@ class Packager extends EventTarget {
     if (Object.values(this.getAddonOptions()).some((i) => i)) {
       texts.push(await this.fetchLargeAsset('addons', 'text'));
     }
-    this.script = texts.join('\n').replace(/<\/script>/g,"</scri'+'pt>");
+    const inPage = (text) => text.replace(/<\/script>/g,"</scri'+'pt>");
+    this.script = inPage(texts.join('\n'));
+    // section 503: the engine's compiler, for the page that compiles the scripts; the game itself leaves it out
+    // unless its scripts could not be compiled
+    this.compilerScript = '\n' + inPage(await request({
+      url: 'scaffolding/extensions/compiler.js',
+      type: 'text',
+      abortTarget: this
+    }));
   }
 
   computeWindowSize () {
@@ -1252,13 +1260,15 @@ cd "$(dirname "$0")"
   }
 
   // The game's scaffolding and engine, made the same way for the game and for compileScripts (section 404).
-  generateScaffoldingSetup () {
+  // withCompiler (section 503): the page's script has the compiler too.
+  generateScaffoldingSetup (withCompiler) {
     return `const scaffolding = new Scaffolding.Scaffolding();
       scaffolding.width = ${this.options.stageWidth};
       scaffolding.height = ${this.options.stageHeight};
       scaffolding.resizeMode = ${JSON.stringify(this.options.resizeMode)};
       scaffolding.editableLists = ${this.options.monitors.editableLists};
       scaffolding.usePackagedRuntime = ${this.options.packagedRuntime};
+      scaffolding.withCompiler = ${withCompiler};
       scaffolding.setup();
       scaffolding.appendTo(appElement);
 
@@ -1299,11 +1309,11 @@ cd "$(dirname "$0")"
     if (typeof document === 'undefined') return {error: 'no page to compile in'};
     this.dispatchEvent(new CustomEvent('compile-scripts'));
     const html = `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><div id="app"></div>
-<script>${this.script}</script>
+<script>${this.script}${this.compilerScript}</script>
 <script>
 (async () => {
   const appElement = document.getElementById('app');
-  ${this.generateScaffoldingSetup()}
+  ${this.generateScaffoldingSetup(true)}
   ${this.generateVmOptions()}
   // nothing here asks the player for permission (the project is only loaded, never started)
   vm.runtime.isProjectPermissionManagerDisabled = true;
@@ -1374,14 +1384,15 @@ cd "$(dirname "$0")"
       }
       this.ensureNotAborted();
     }
-    // section 400: custom block, argument and variable names replaced by meaningless ones (rename-names.js)
+    // section 404, 503: every game carries its scripts compiled and no blocks
     const bytes = new Uint8Array(this.project.arrayBuffer);
-    if (this.options.protectProject && bytes[0] === 0x50 && bytes[1] === 0x4b) {
+    if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
       const zip = await (await getJSZip()).loadAsync(this.project.arrayBuffer);
       const file = zip.file('project.json');
       if (file) {
         const projectData = JSON.parse(await file.async('string'));
-        renameNames(projectData);
+        // section 400: custom block, argument and variable names replaced by meaningless ones (rename-names.js)
+        if (this.options.protectProject) renameNames(projectData);
         // section 404: compiled by the game's own engine; the game then carries the code and no blocks
         ensureTargetIds(projectData);
         zip.file('project.json', JSON.stringify(projectData));
@@ -1389,17 +1400,20 @@ cd "$(dirname "$0")"
         try {
           table = await this.compileScripts(await zip.generateAsync({type: 'arraybuffer'}));
         } catch (e) {
-          console.warn('Protect project: the scripts could not be compiled; the blocks are kept', e);
+          console.warn('The scripts could not be compiled; the blocks are kept', e);
           table = {error: 'not compiled: ' + e};
         }
         this.ensureNotAborted();
-        this.compiledReport = applyCompiledTable(projectData, table);
-        if (!this.compiledReport.compiled) console.warn('Protect project: the blocks are kept:', this.compiledReport.kept.join('; '));
+        this.compiledReport = applyCompiledTable(projectData, table, this.options.protectProject);
+        if (!this.compiledReport.compiled) console.warn('The blocks are kept:', this.compiledReport.kept.join('; '));
         zip.file('project.json', JSON.stringify(projectData));
         this.project = {...this.project, arrayBuffer: await zip.generateAsync({type: 'arraybuffer', compression: 'DEFLATE'})};
       }
       this.ensureNotAborted();
     }
+    // section 503: only a game that still has blocks needs the compiler
+    const withCompiler = !(this.compiledReport && this.compiledReport.compiled);
+    if (withCompiler) this.script += this.compilerScript;
     // section 399 / protect-encrypt: the game carries the project (with its assets) encrypted (protect-project.js)
     if (this.options.protectProject) {
       this.projectKey = makeProjectKey();
@@ -1618,7 +1632,7 @@ cd "$(dirname "$0")"
     try {
       setProgress(${PROGRESS_LOADED_SCRIPTS});
 
-      ${this.generateScaffoldingSetup()}
+      ${this.generateScaffoldingSetup(withCompiler)}
       scaffolding.setUsername(${JSON.stringify(this.options.username)}.replace(/#/g, () => Math.floor(Math.random() * 10)));
       scaffolding.setAccentColor(${JSON.stringify(this.options.appearance.accent)});
 
