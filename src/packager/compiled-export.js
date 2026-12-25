@@ -317,11 +317,11 @@ export const applyCompiledTable = (projectData, table, protect) => {
   if (protect) obfuscate(projectData, table);
   else table.sources = table.sources.map(stripSelfLog);
   for (const target of projectData.targets || []) {
-    target.blocks = {};
-    // a comment kept by the minifier (project settings, gamepad) no longer has a block to sit on
-    for (const comment of Object.values(target.comments || {})) {
-      if (comment && comment.blockId) comment.blockId = null;
+    // a script's "tw stuck" comment is in its compiled code now; the project's settings stay (minify/sb3.js)
+    for (const block of Object.values(target.blocks || {})) {
+      if (block.comment && target.comments) delete target.comments[block.comment];
     }
+    target.blocks = {};
   }
   projectData.pmCompiled = table;
   return {compiled: true, scripts, failed};

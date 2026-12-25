@@ -1,8 +1,8 @@
 // Desktop fork: with "Protect project" on, the exported game's name-based identifiers are replaced by meaningless
 // tokens that look like ordinary code (section 406 reworks section 400, section 506 its asset names). ONE shared pool
 // hands out every new name, so there is no type logic and no prefix that tells a reverse-engineer what an identifier
-// is; every token is globally unique, so names the runtime still resolves by string never collide. It also strips all
-// comments. Renamed from one pool:
+// is; every token is globally unique, so names the runtime still resolves by string never collide. Comments are
+// already cut down by minify/sb3.js (every export). Renamed from one pool:
 // - variables and lists (their names, variable fields, [12|13] reporters, the "of" PROPERTY menu);
 // - custom block proccodes and argument names (prototypes, calls, argument reporters, My Blocks Plus data);
 // - sprites, costumes and backdrops, sounds, broadcast messages (the names and every slot of NAME_SLOTS below).
@@ -632,21 +632,6 @@ const renameAssets = (projectData, pool, customCode) => {
 };
 
 
-// --- comments (section 406 part 2) -----------------------------------------------------------------------------
-const stripComments = (projectData) => {
-  let removed = 0;
-  for (const target of projectData.targets) {
-    if (target.comments && typeof target.comments === 'object') {
-      removed += Object.keys(target.comments).length;
-      target.comments = {};
-    }
-    for (const block of Object.values(target.blocks || {})) {
-      if (block && !Array.isArray(block) && block.comment) block.comment = null;
-    }
-  }
-  return {comments: removed};
-};
-
 // Changes projectData (a parsed project.json) in place; answers what was obfuscated.
 // customCode: the JavaScript the exporter adds to the game; names written there stay
 const renameNames = (projectData, customCode = '') => {
@@ -655,8 +640,7 @@ const renameNames = (projectData, customCode = '') => {
   const summary = Object.assign({},
     renameProcedures(projectData, pool),
     renameVariables(projectData, pool, customCode),
-    renameAssets(projectData, pool, customCode),
-    stripComments(projectData));
+    renameAssets(projectData, pool, customCode));
   summary.tokens = pool.size();
   return summary;
 };
