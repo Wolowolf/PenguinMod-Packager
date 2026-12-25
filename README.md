@@ -84,9 +84,7 @@ npm run build-standalone-prod
 
 The build outputs to `dist/standalone.html`.
 
-## Node.js module and API
-
-See [node-api-docs/README.md](node-api-docs/README.md) for Node.js API documentation.
+## Node.js module
 
 To build the Node.js module locally:
 
