@@ -46,7 +46,7 @@
   const scheduleWarm = (on, stageWidth, stageHeight, backdropBake) => {
     clearTimeout(warmTimer);
     const project = projectData.project;
-    const usable = on && project && (project.type === 'sb3' || project.type === 'pm');
+    const usable = on && project;
     warmTimer = setTimeout(() => {
       warmTextures(usable ? project.arrayBuffer : null, {stageWidth, stageHeight, backdropBake});
     }, usable ? 1000 : 0);
@@ -168,12 +168,8 @@
     });
     packager.addEventListener('large-asset-fetch', ({detail}) => {
       let thing;
-      if (detail.asset.startsWith('nwjs-')) {
-        thing = 'NW.js';
-      } else if (detail.asset.startsWith('electron-')) {
+      if (detail.asset.startsWith('electron-')) {
         thing = 'Electron';
-      } else if (detail.asset === 'webview-mac') {
-        thing = 'WKWebView';
       }
       if (thing) {
         task.setProgressText($_('progress.loadingLargeAsset').replace('{thing}', thing));
@@ -816,29 +812,6 @@
               {:else if $options.target.includes('linux')}
                 <p>On Linux, the application can be started by running <code>start.sh</code></p>
               {/if}
-            </div>
-          {:else if $options.target.includes('nwjs')}
-            <div>
-              <h2>NW.js</h2>
-              <p class="warning">NW.js support is deprecated and may be removed in the future. Use the Electron environments instead. They're better in every way.</p>
-              <p>The NW.js environment works by embedding a copy of Chromium (the open source part of Google Chrome) along with your project, which means the app will be very large.</p>
-              <p>For further help and steps, see <a href="https://docs.nwjs.io/en/latest/For%20Users/Package%20and%20Distribute/#linux">NW.js Documentation</a>.</p>
-              {#if $options.target.includes('mac')}
-                <p>On macOS, the app will run using Rosetta on Apple Silicon Macs.</p>
-              {/if}
-            </div>
-          {:else if $options.target.includes('webview-mac')}
-            <div>
-              <h2>WKWebView</h2>
-              <p>WKWebView is the preferred way to package for macOS. It will be hundreds of MB smaller than the other macOS-specific environments and typically run the fastest.</p>
-              <p>The app will run natively on both Intel and Apple silicon Macs running macOS 10.13 or later.</p>
-              <p>Note that:</p>
-              <ul>
-                <li>Video sensing and loudness blocks will only work in macOS 12 or later.</li>
-                <li>Pointer lock will not work.</li>
-                <li>Extremely large projects might not work properly.</li>
-              </ul>
-              <p>Use the "Electron macOS Application" (inside Other environments) or "Plain HTML" environments instead if you encounter these issues.</p>
             </div>
           {/if}
         {/if}

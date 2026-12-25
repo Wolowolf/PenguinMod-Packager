@@ -18,9 +18,6 @@ color option. It should be a 6-character hex color (#123abc)
 
 PenguinMod Desktop (Section 29): SOURCE_CODE (GitHub), FEEDBACK_PRIMARY / FEEDBACK_SECONDARY (Discord,
 GitHub issues) and DONATE are removed, and so are their links on the website.
-
-PRIVACY_POLICY is a link to the privacy policy.
-If this is set to an empty string, the link is removed.
 */
 
 module.exports = {
@@ -40,5 +37,4 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.`,
   ACCENT_COLOR: '#00c3ff',
-  PRIVACY_POLICY: 'https://turbowarp.org/privacy.html',
 };

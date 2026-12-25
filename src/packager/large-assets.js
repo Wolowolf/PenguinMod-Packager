@@ -22,26 +22,6 @@ const externalFile = (name) => [
 const relativeScaffolding = (name) => `scaffolding/${name}`;
 
 export default {
-  'nwjs-win64': {
-    src: externalFile('nwjs-v0.68.1-win-x64.zip'),
-    sha256: '82527d29f060bad7ec041f7c0536b1376f8bad5e5584adf7e3cf7205755a106c',
-    estimatedSize: 119821598
-  },
-  'nwjs-win32': {
-    src: externalFile('nwjs-v0.68.1-win-ia32.zip'),
-    sha256: '7dd3104c2726082a8acd8973af2b2b223bc97960b722ec141b9bf07d84a0281b',
-    estimatedSize: 112613344
-  },
-  'nwjs-mac': {
-    src: externalFile('nwjs-v0.68.1-osx-x64.zip'),
-    sha256: '4b1356302738a45f7ee212f6ecb997eb5d31403bfc45a7dd58429c968a1f581a',
-    estimatedSize: 119091132
-  },
-  'nwjs-linux-x64': {
-    src: externalFile('nwjs-v0.68.1-linux-x64.zip'),
-    sha256: '5f597add1a2b6f13592117cc955111cea8211c13b21165e29c6616f385df5b94',
-    estimatedSize: 135854818
-  },
   'electron-win32': {
     src: externalFile('electron-v22.3.27-win32-ia32.zip'),
     sha256: '47bd498e5513529c5e141394fc9fd610cba1dcdea9e6dbb165edf929cbfd9af2',
@@ -76,11 +56,6 @@ export default {
     src: externalFile('electron-v22.3.27-linux-arm64.zip'),
     sha256: '60279395a5ce4eaf3c08f1e717771b203830902d3fe3a7c311bc37deb1a0e15e',
     estimatedSize: 93932512
-  },
-  'webview-mac': {
-    src: externalFile('WebView-macos-5.zip'),
-    sha256: 'b5636571cd9be2aae2f6dac1ab090fdf829c8fdfe91f462cc2feb2d324705f9f',
-    estimatedSize: 3425601
   },
   scaffolding: {
     src: relativeScaffolding('scaffolding.js'),

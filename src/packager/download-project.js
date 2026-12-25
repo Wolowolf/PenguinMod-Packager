@@ -124,21 +124,22 @@ export const downloadProject = async (
     projectData,
     progressCallback = () => {},
     signal,
-    pid = 0,
 ) => {
     let analysis = unknownAnalysis();
 
     const options = {
         signal,
 
-        assetHost: `https://asset-cdn.penguinmod.com/file/penguinmod-warm-tier-s2-cf/${pid}_$id`,
+        // A file the project names but does not hold is nowhere else either: the app answers "not found"
+        // and the game is made without it.
+        assetHost: "missing-file/$id",
 
         onProgress(type, loaded, total) {
             progressCallback(type, loaded, total);
         },
 
         async processJSON(type, projectData) {
-            if (type === "sb3" || type === "pm" || type === "pmp") {
+            if (type === "sb3") {
                 mutateScratch3InPlace(projectData);
                 analysis = analyzeScratch3(projectData);
                 return embedExampleFiles(projectData);
@@ -150,9 +151,6 @@ export const downloadProject = async (
     // PenguinMod Desktop (section 143): Scratch 1.4 (.sb) and 2.0 (.sb2) projects are not supported.
     if (project.type === "sb" || project.type === "sb2") {
         throw new Error("Only .2DC projects can be packaged.");
-    }
-    if (project.type !== "sb3" || project.type === "pm") {
-        project.type = "blob";
     }
     project.analysis = analysis;
     return project;

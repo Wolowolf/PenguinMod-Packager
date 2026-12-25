@@ -1,7 +1,7 @@
 import { readAsArrayBuffer } from "../common/readers";
 import { AbortError } from "../common/errors";
 
-const downloadProject = async (buffer, progressCallback, pid = 0) => {
+const downloadProject = async (buffer, progressCallback) => {
     const controller =
         typeof AbortController === "function" && new AbortController();
     const downloadProject = await import(
@@ -17,7 +17,6 @@ const downloadProject = async (buffer, progressCallback, pid = 0) => {
                     buffer,
                     progressCallback,
                     controller && controller.signal,
-                    pid,
                 )
                 .then((result) => _resolve(result))
                 .catch((err) => _reject(err));

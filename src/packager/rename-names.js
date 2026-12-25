@@ -34,8 +34,6 @@ const VARIABLE_NAME_BLOCKS = [
 const OF_PROPERTIES = new Set(['background #', 'backdrop #', 'backdrop name', 'volume', 'x position', 'y position',
   'direction', 'costume #', 'costume name', 'layer', 'size', 'costume', 'backdrop']);
 const KEPT_PROCCODES = new Set(['tw:debugger;']);
-// argument_reporter_boolean outside its custom block (irgen.js, scratch3_procedures.js), compared in lower case
-const KEPT_ARGUMENTS = new Set(['is compiled?', 'is turbowarp?', 'is penguinmod?', 'is penguinmod or turbowarp?']);
 const SHOW_HIDE = new Set(['data_showvariable', 'data_hidevariable', 'data_showlist', 'data_hidelist']);
 const MBP_PARAM_BLOCKS = new Set(['SPmbpCST_setParam', 'SPmbpCST_currentValue']);
 const OF_BLOCKS = new Set(['sensing_of', 'sensing_set_of']);
@@ -316,7 +314,7 @@ const renameProcedures = (projectData, pool) => {
   const argMap = new Map();
   if (argumentsSafe) {
     for (const name of argumentNames) {
-      if (!KEPT_ARGUMENTS.has(name.toLowerCase())) argMap.set(name, pool.get('arg:' + name));
+      argMap.set(name, pool.get('arg:' + name));
     }
   }
   const renameArgument = (field) => {

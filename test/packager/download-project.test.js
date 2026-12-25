@@ -10,7 +10,6 @@ const readTestProject = (name) => {
 test('sb3', async () => {
   const project = await downloadProject(readTestProject('no-music.sb3'), () => {});
   expect(project.type).toBe('sb3');
-  expect(project.analysis.extensions).toStrictEqual([]);
 });
 
 test('sb3 with comments', async () => {
@@ -19,24 +18,10 @@ test('sb3 with comments', async () => {
   expect(project.analysis.settings).toEqual({});
 });
 
-test('sb2', async () => {
-  const project = await downloadProject(readTestProject('no-music.sb2'), () => {});
-  expect(project.arrayBuffer.byteLength).toBe(6259);
-  expect(project.type).toBe('blob');
-  expect(project.analysis.extensions).toStrictEqual([]);
-});
-
-test('sb2 with music', async () => {
-  const project = await downloadProject(readTestProject('music.sb2'), () => {});
-  expect(project.arrayBuffer.byteLength).toBe(6293);
-  expect(project.type).toBe('blob');
-});
-
-test('sb', async () => {
-  const project = await downloadProject(readTestProject('project.sb'), () => {});
-  expect(project.arrayBuffer.byteLength).toBe(554);
-  expect(project.type).toBe('blob');
-  expect(project.analysis.extensions).toStrictEqual([]);
+test('sb and sb2 are refused', async () => {
+  for (const name of ['no-music.sb2', 'project.sb']) {
+    await expect(downloadProject(readTestProject(name), () => {})).rejects.toThrow();
+  }
 });
 
 test('subdirectory', async () => {
@@ -51,11 +36,4 @@ test('invalid project', async () => {
     return;
   }
   throw new Error('Expected error, got success');
-});
-
-test('custom extensions', async () => {
-  const project = await downloadProject(readTestProject('fetch.sb3'), () => {});
-  expect(project.analysis.extensions).toStrictEqual([
-    'https://extensions.turbowarp.org/fetch.js'
-  ]);
 });

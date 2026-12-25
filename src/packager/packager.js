@@ -350,116 +350,6 @@ class Packager extends EventTarget {
     zip.file(name, generatePlist(plist));
   }
 
-  async addNwJS (projectZip) {
-    const packageName = this.options.app.packageName;
-    validatePackageName(packageName);
-
-    const nwjsBuffer = await this.fetchLargeAsset(this.options.target, 'arraybuffer');
-    const nwjsZip = await (await getJSZip()).loadAsync(nwjsBuffer);
-
-    const isWindows = this.options.target.startsWith('nwjs-win');
-    const isMac = this.options.target === 'nwjs-mac';
-    const isLinux = this.options.target.startsWith('nwjs-linux');
-
-    // NW.js Windows folder structure:
-    // * (root)
-    // +-- nwjs-v0.49.0-win-x64
-    //   +-- nw.exe (executable)
-    //   +-- credits.html
-    //   +-- (project data)
-    //   +-- ...
-
-    // NW.js macOS folder structure:
-    // * (root)
-    // +-- nwjs-v0.49.0-osx-64
-    //   +-- credits.html
-    //   +-- nwjs.app
-    //     +-- Contents
-    //       +-- Resources
-    //         +-- app.icns (icon)
-    //         +-- app.nw
-    //           +-- (project data)
-    //       +-- MacOS
-    //         +-- nwjs (executable)
-    //       +-- ...
-
-    // the first folder, something like "nwjs-v0.49.0-win-64"
-    const nwjsPrefix = Object.keys(nwjsZip.files)[0].split('/')[0];
-
-    const zip = new (await getJSZip());
-
-    // Copy NW.js files to the right place
-    for (const path of Object.keys(nwjsZip.files)) {
-      const file = nwjsZip.files[path];
-
-      let newPath = path.replace(nwjsPrefix, packageName);
-      if (isWindows) {
-        newPath = newPath.replace('nw.exe', `${packageName}.exe`);
-      } else if (isMac) {
-        newPath = newPath.replace('nwjs.app', `${packageName}.app`);
-      } else if (isLinux) {
-        newPath = newPath.replace(/nw$/, packageName);
-      }
-
-      setFileFast(zip, newPath, file);
-    }
-
-    const ICON_NAME = 'icon.png';
-    const icon = await Adapter.getAppIcon(this.options.app.icon);
-    const manifest = {
-      name: packageName,
-      main: 'main.js',
-      version: this.options.app.version,
-      window: {
-        width: this.computeWindowSize().width,
-        height: this.computeWindowSize().height,
-        icon: ICON_NAME
-      }
-    };
-
-    let dataPrefix;
-    if (isWindows) {
-      dataPrefix = `${packageName}/`;
-    } else if (isMac) {
-      zip.file(`${packageName}/How to run ${packageName}.txt`, generateMacReadme(this.options));
-
-      const icnsData = await pngToAppleICNS(icon);
-      zip.file(`${packageName}/${packageName}.app/Contents/Resources/app.icns`, icnsData);
-      dataPrefix = `${packageName}/${packageName}.app/Contents/Resources/app.nw/`;
-    } else if (isLinux) {
-      const startScript = `#!/bin/bash
-cd "$(dirname "$0")"
-./${packageName}`;
-      zip.file(`${packageName}/start.sh`, startScript, {
-        unixPermissions: 0o100755
-      });
-      dataPrefix = `${packageName}/`;
-    }
-
-    // Copy project files and extra NW.js files to the right place
-    for (const path of Object.keys(projectZip.files)) {
-      setFileFast(zip, dataPrefix + path, projectZip.files[path]);
-    }
-    zip.file(dataPrefix + ICON_NAME, icon);
-    zip.file(dataPrefix + 'package.json', JSON.stringify(manifest, null, 4));
-    zip.file(dataPrefix + 'main.js', `
-    const start = () => nw.Window.open('index.html', {
-      position: 'center',
-      new_instance: true
-    });
-    nw.App.on('open', start);
-    start();`);
-
-    const creditsHtmlPath = `${packageName}/credits.html`;
-    const creditsHtml = await zip.file(creditsHtmlPath).async('string');
-    zip.file(creditsHtmlPath, creditsHtml + generateChromiumLicenseHTML([
-      SELF_LICENSE,
-      SCRATCH_LICENSE
-    ]));
-
-    return zip;
-  }
-
   async addElectron (projectZip) {
     const packageName = this.options.app.packageName;
     validatePackageName(packageName);
@@ -915,68 +805,6 @@ cd "$(dirname "$0")"
     return zip;
   }
 
-  async addWebViewMac (projectZip) {
-    validatePackageName(this.options.app.packageName);
-
-    const buffer = await this.fetchLargeAsset(this.options.target, 'arraybuffer');
-    const appZip = await (await getJSZip()).loadAsync(buffer);
-
-    // +-- WebView.app
-    //   +-- Contents
-    //     +-- Info.plist
-    //     +-- MacOS
-    //       +-- WebView (executable)
-    //     +-- Resources
-    //       +-- index.html
-    //       +-- application_config.json
-    //       +-- AppIcon.icns
-
-    const newAppName = `${this.options.app.packageName}.app`;
-    const contentsPrefix = `${newAppName}/Contents/`;
-    const resourcesPrefix = `${newAppName}/Contents/Resources/`;
-
-    const zip = new (await getJSZip());
-    for (const [path, data] of Object.entries(appZip.files)) {
-      const newPath = path
-        // Rename the .app itself
-        .replace('WebView.app', newAppName)
-        // Rename the executable
-        .replace(/WebView$/, this.options.app.packageName);
-      setFileFast(zip, newPath, data);
-    }
-    for (const [path, data] of Object.entries(projectZip.files)) {
-      setFileFast(zip, `${resourcesPrefix}${path}`, data);
-    }
-
-    const icon = await Adapter.getAppIcon(this.options.app.icon);
-    const icns = await pngToAppleICNS(icon);
-    zip.file(`${resourcesPrefix}AppIcon.icns`, icns);
-    zip.remove(`${resourcesPrefix}Assets.car`);
-
-    const parsedBackgroundColor = parseInt(this.options.appearance.background.substr(1), 16);
-    const applicationConfig = {
-      title: this.options.app.windowTitle,
-      background: [
-        // R, G, B [0-255]
-        parsedBackgroundColor >> 16 & 0xff,
-        parsedBackgroundColor >> 8 & 0xff,
-        parsedBackgroundColor & 0xff,
-        // A [0-1]
-        1
-      ],
-      width: this.computeWindowSize().width,
-      height: this.computeWindowSize().height
-    };
-    zip.file(`${resourcesPrefix}application_config.json`, JSON.stringify(applicationConfig));
-
-    await this.updatePlist(zip, `${contentsPrefix}Info.plist`, this.getPlistPropertiesForPrimaryExecutable());
-
-    zip.file(`How to run ${this.options.app.packageName}.txt`, generateMacReadme(this.options));
-
-    return zip;
-  }
-
-
   generateFilename (extension) {
     return `${this.options.app.windowTitle}.${extension}`;
   }
@@ -989,7 +817,7 @@ cd "$(dirname "$0")"
     let storageProgressEnd;
 
     if (this.options.target === 'html') {
-      isZip = this.project.type !== 'blob';
+      isZip = true;
       storageProgressStart = PROGRESS_FETCHED_COMPRESSED;
       storageProgressEnd = PROGRESS_EXTRACTED_COMPRESSED;
 
@@ -1046,12 +874,12 @@ cd "$(dirname "$0")"
     } else {
       let src;
       if (this.projectKey) {
-        isZip = this.project.type !== 'blob';
+        isZip = true;
         src = './' + PROTECTED_PROJECT_FILE;
         storageProgressStart = PROGRESS_FETCHED_COMPRESSED;
         storageProgressEnd = PROGRESS_EXTRACTED_COMPRESSED;
-      } else if (this.project.type === 'blob' || this.options.target === 'zip-one-asset') {
-        isZip = this.project.type !== 'blob';
+      } else if (this.options.target === 'zip-one-asset') {
+        isZip = true;
         src = './project.zip';
         storageProgressStart = PROGRESS_FETCHED_COMPRESSED;
         storageProgressEnd = PROGRESS_EXTRACTED_COMPRESSED;
@@ -1102,10 +930,7 @@ cd "$(dirname "$0")"
             }
             const name = assetId + '.' + dataFormat;
             return read(name).then((data) => {
-              if (!data) {
-                throw new Error('Asset is not in the project: ' + name);
-              }
-              return storage.createAsset(assetType, dataFormat, data, assetId);
+              return data && storage.createAsset(assetType, dataFormat, data, assetId);
             });
           }
         });
@@ -1132,9 +957,8 @@ cd "$(dirname "$0")"
             }
             const path = assetId + '.' + dataFormat;
             const file = findFileInZip(path);
-            if (!file) {
-              throw new Error('Asset is not in zip: ' + path)
-            }
+            // null: the missing picture shows as "?", as in the editor
+            if (!file) return null;
             return file
               .async('uint8array')
               .then((data) => storage.createAsset(assetType, dataFormat, data, assetId));
@@ -1385,59 +1209,29 @@ cd "$(dirname "$0")"
     await this.loadResources();
     this.ensureNotAborted();
     // section 351: fitted bitmap backdrops keep only their copy resampled for the game's stage
-    if (this.project.type === 'sb3' || this.project.type === 'pm') {
-      const zip = await (await getJSZip()).loadAsync(this.project.arrayBuffer);
-      let changed = await bakeBackdrops(zip, this.options.stageWidth, this.options.stageHeight, this.options.backdropBake);
-      this.ensureNotAborted();
-      // section 355: large photo-like images compressed for the graphics card, when that is invisible
-      if (this.options.gpuTextures) {
-        this.textureReport = await compressTextures(zip, (detail) => {
-          this.dispatchEvent(new CustomEvent('gpu-textures', {detail}));
-        }, () => this.ensureNotAborted());
-        if (this.textureReport.some((r) => r.ktx2Bytes)) {
-          changed = true;
-          this.script += '\n' + await transcoderScript();
-        }
-      }
-      // section 504: sounds as Opus files where that is smaller
-      if (this.options.compressSounds) {
-        this.soundReport = await compressSounds(zip, (detail) => {
-          this.dispatchEvent(new CustomEvent('compress-sounds', {detail}));
-        }, () => this.ensureNotAborted());
-        if (this.soundReport.length) changed = true;
-      }
-      if (changed) {
-        this.project = {...this.project, arrayBuffer: await zip.generateAsync({type: 'arraybuffer', compression: 'DEFLATE'})};
+    const zip = await (await getJSZip()).loadAsync(this.project.arrayBuffer);
+    const file = zip.file('project.json');
+    if (file) {
+      const projectData = JSON.parse(await file.async('string'));
+      // sections 400, 506: every name the player cannot see replaced by a meaningless one (rename-names.js)
+      if (this.options.protectProject) renameNames(projectData, this.options.custom.js);
+      // section 404: compiled by the game's own engine; the game then carries the code and no blocks
+      ensureTargetIds(projectData);
+      zip.file('project.json', JSON.stringify(projectData));
+      let table;
+      try {
+        table = await this.compileScripts(await zip.generateAsync({type: 'arraybuffer'}));
+      } catch (e) {
+        console.warn('The scripts could not be compiled; the blocks are kept', e);
+        table = {error: 'not compiled: ' + e};
       }
       this.ensureNotAborted();
+      this.compiledReport = applyCompiledTable(projectData, table, this.options.protectProject);
+      if (!this.compiledReport.compiled) console.warn('The blocks are kept:', this.compiledReport.kept.join('; '));
+      zip.file('project.json', JSON.stringify(projectData));
+      this.project = {...this.project, arrayBuffer: await zip.generateAsync({type: 'arraybuffer', compression: 'DEFLATE'})};
     }
-    // section 404, 503: every game carries its scripts compiled and no blocks
-    const bytes = new Uint8Array(this.project.arrayBuffer);
-    if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
-      const zip = await (await getJSZip()).loadAsync(this.project.arrayBuffer);
-      const file = zip.file('project.json');
-      if (file) {
-        const projectData = JSON.parse(await file.async('string'));
-        // sections 400, 506: every name the player cannot see replaced by a meaningless one (rename-names.js)
-        if (this.options.protectProject) renameNames(projectData, this.options.custom.js);
-        // section 404: compiled by the game's own engine; the game then carries the code and no blocks
-        ensureTargetIds(projectData);
-        zip.file('project.json', JSON.stringify(projectData));
-        let table;
-        try {
-          table = await this.compileScripts(await zip.generateAsync({type: 'arraybuffer'}));
-        } catch (e) {
-          console.warn('The scripts could not be compiled; the blocks are kept', e);
-          table = {error: 'not compiled: ' + e};
-        }
-        this.ensureNotAborted();
-        this.compiledReport = applyCompiledTable(projectData, table, this.options.protectProject);
-        if (!this.compiledReport.compiled) console.warn('The blocks are kept:', this.compiledReport.kept.join('; '));
-        zip.file('project.json', JSON.stringify(projectData));
-        this.project = {...this.project, arrayBuffer: await zip.generateAsync({type: 'arraybuffer', compression: 'DEFLATE'})};
-      }
-      this.ensureNotAborted();
-    }
+    this.ensureNotAborted();
     // section 503: only a game that still has blocks needs the compiler
     const withCompiler = !(this.compiledReport && this.compiledReport.compiled);
     if (withCompiler) this.script += this.compilerScript;
@@ -1784,24 +1578,6 @@ cd "$(dirname "$0")"
           window.close();
         }
       });` : ''}
-
-      ${this.options.target.startsWith('nwjs-') ? `
-      if (typeof nw !== 'undefined') {
-        const win = nw.Window.get();
-        win.on('new-win-policy', (frame, url, policy) => {
-          policy.ignore();
-          nw.Shell.openExternal(url);
-        });
-        win.on('navigation', (frame, url, policy) => {
-          policy.ignore();
-          nw.Shell.openExternal(url);
-        });
-        document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && document.fullscreenElement) {
-            document.exitFullscreen();
-          }
-        });
-      }` : ''}
     } catch (e) {
       handleError(e);
     }
@@ -1846,7 +1622,7 @@ cd "$(dirname "$0")"
       if (this.projectKey) {
         zip = new (await getJSZip());
         zip.file(PROTECTED_PROJECT_FILE, this.project.arrayBuffer);
-      } else if ((this.project.type === 'sb3' || this.project.type === 'pm') && this.options.target !== 'zip-one-asset') {
+      } else if (this.options.target !== 'zip-one-asset') {
         zip = await (await getJSZip()).loadAsync(this.project.arrayBuffer);
         for (const file of Object.keys(zip.files)) {
           zip.files[`assets/${file}`] = zip.files[file];
@@ -1862,12 +1638,8 @@ cd "$(dirname "$0")"
         await this.addSpeech(zip);
       }
 
-      if (this.options.target.startsWith('nwjs-')) {
-        zip = await this.addNwJS(zip);
-      } else if (this.options.target.startsWith('electron-')) {
+      if (this.options.target.startsWith('electron-')) {
         zip = await this.addElectron(zip);
-      } else if (this.options.target === 'webview-mac') {
-        zip = await this.addWebViewMac(zip);
       }
 
       this.ensureNotAborted();

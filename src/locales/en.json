@@ -62,7 +62,7 @@
     },
     "loadingLargeAsset": {
       "string": "Downloading {thing}",
-      "context": "Generic loading message used when loading a 'brand name' file such as NW.js or Electron."
+      "context": "Generic loading message used when loading a 'brand name' file such as Electron."
     },
     "loadingScripts": {
       "string": "Downloading scripts",
@@ -241,7 +241,7 @@
     },
     "application-win64": {
       "string": "{type} Windows application (64-bit)",
-      "context": "type will become something like 'NW.js' or 'Electron'. Do not translate 'Windows'."
+      "context": "type will become something like 'Electron'. Do not translate 'Windows'."
     },
     "otherEnvironments": {
       "string": "Other environments (Click to open)",
