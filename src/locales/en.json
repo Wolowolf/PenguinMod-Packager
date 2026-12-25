@@ -1,10 +1,10 @@
 {
   "p4": {
     "description1": {
-      "string": "Converts PenguinMod projects into HTML files, zip archives, or executable programs for Windows."
+      "string": "Converts 2D Cure projects into HTML files, zip archives, or executable programs for Windows."
     },
     "disclaimer": {
-      "string": "This site is not affiliated with Scratch, the Scratch Team, or the Scratch Foundation."
+      "string": "2D Cure is not affiliated with Scratch, the Scratch Team, or the Scratch Foundation."
     },
     "error": {
       "string": "Error"

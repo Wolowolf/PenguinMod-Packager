@@ -80,7 +80,7 @@
         "browserNotSupported": "Brskalnik ni podprt",
         "browserNotSupportedDescription": "Prosimo, da posodobite svoj brskalnik.",
         "close": "Zapri",
-        "disclaimer": "Ta spletna stran ni povezana s Scratchem, skupino Scratch ali fundacijo Scratch.",
+        "disclaimer": "2D Cure ni povezan s Scratchem, skupino Scratch ali fundacijo Scratch.",
         "error": "Napaka",
         "errorMessage": "Sporočilo: {error}",
         "networkError": "Prenašanje {url} ni uspelo. Prepričajte se, da ste povezani z internetom, in poskusite izključiti vse razširitve brskalnika.",

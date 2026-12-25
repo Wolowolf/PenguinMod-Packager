@@ -83,7 +83,7 @@
         "browserNotSupported": "Explorador no compatible",
         "browserNotSupportedDescription": "Si us plau, actualitza el teu navegador.",
         "close": "Tanca",
-        "disclaimer": "Aquest lloc web no està afiliat amb l'Scratch, el Scratch Team o la Scratch Foundation.",
+        "disclaimer": "2D Cure no està afiliat amb l'Scratch, el Scratch Team o la Scratch Foundation.",
         "errorMessage": "Missatge: {error}",
         "importingInterface": "S'estan carregant les opcions...",
         "networkError": "No s'ha pogut baixar {url}. Assegura't que tens connectivitat a internet i prova de desactivar les extensions del explorador.",

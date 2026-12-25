@@ -7,7 +7,7 @@ import pngToAppleICNS from './icns';
 import {buildId, verifyBuildId} from './build-id';
 import {encode} from './base85';
 import {parsePlist, generatePlist} from './plist';
-import {APP_NAME, WEBSITE, COPYRIGHT_NOTICE, ACCENT_COLOR} from './brand';
+import {APP_NAME, CREATED_WITH, COPYRIGHT_NOTICE, ACCENT_COLOR} from './brand';
 import {OutdatedPackagerError} from '../common/errors';
 import Color from 'scratch-vm/src/util/color';
 import {Adapter} from './adapter';
@@ -53,8 +53,8 @@ const setFileFast = (zip, path, data) => {
 };
 
 const SELF_LICENSE = {
-  title: APP_NAME,
-  homepage: WEBSITE,
+  title: `${APP_NAME}, which is based on the PenguinMod Packager and the TurboWarp Packager`,
+  homepage: 'https://github.com/TurboWarp/packager',
   license: COPYRIGHT_NOTICE
 };
 
@@ -102,7 +102,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`
 };
 
 const COPYRIGHT_HEADER = `/*!
-Parts of this script are from the ${APP_NAME} <${WEBSITE}>, licensed as follows:
+Parts of this script are from the ${SELF_LICENSE.title} <${SELF_LICENSE.homepage}>, licensed as follows:
 ${SELF_LICENSE.license}
 
 Parts of this script are from Scratch <https://scratch.mit.edu/>, licensed as follows:
@@ -130,9 +130,8 @@ const generateChromiumLicenseHTML = (licenses) => {
 // This should be in reverse-DNS format.
 // https://developer.apple.com/documentation/bundleresources/information_property_list/cfbundleidentifier
 const CFBundleIdentifier = 'CFBundleIdentifier';
-// Even if you fork the packager, you shouldn't change this string unless you want packaged macOS apps
-// to lose all their data.
-const bundleIdentifierPrefix = 'org.turbowarp.packager.userland.';
+// Changing it makes packaged macOS apps lose what players stored.
+const bundleIdentifierPrefix = 'twodcure.game.';
 
 // CFBundleName is displayed in the menu bar.
 // I'm not actually sure where CFBundleDisplayName is displayed.
@@ -1015,7 +1014,7 @@ cd "$(dirname "$0")"
   // and anyone passing the game on (OpenRAIL-M paragraph 4a), with Attachment A copied in.
   async addSpeech (zip) {
     const speech = this.project.analysis.speech;
-    const base = 'https://studio.penguinmod.com/__speech__/';
+    const base = '/__speech__/';
     const dispatchProgress = (progress) => this.dispatchEvent(new CustomEvent('fetch-speech', {
       detail: {
         progress
@@ -1243,7 +1242,7 @@ cd "$(dirname "$0")"
       this.ensureNotAborted();
     }
     const html = encodeBigString`<!DOCTYPE html>
-<!-- Created with ${WEBSITE} -->
+<!-- Created with ${CREATED_WITH} -->
 <html>
 <head>
   <meta charset="utf-8">

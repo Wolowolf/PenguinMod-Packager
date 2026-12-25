@@ -85,7 +85,7 @@
         "browserNotSupported": "Browser wordt niet ondersteund",
         "browserNotSupportedDescription": "Update je browser.",
         "close": "Sluiten",
-        "disclaimer": "Deze site is niet aangesloten bij Scratch, het Scratch-Team, of de Scratch-organisatie.",
+        "disclaimer": "2D Cure is niet aangesloten bij Scratch, het Scratch-Team, of de Scratch-organisatie.",
         "errorMessage": "Bericht: {error}",
         "importingInterface": "Opties aan het laden...",
         "networkError": "Kon {url} niet downloaden. Zorg dat je verbonden bent met het internet en probeer andere browserextensies uit te schakelen.",

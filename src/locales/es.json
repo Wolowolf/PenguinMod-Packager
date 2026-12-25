@@ -85,7 +85,7 @@
         "browserNotSupported": "Navegador no compatible",
         "browserNotSupportedDescription": "Por favor actualice su navegador.",
         "close": "Cerrar",
-        "disclaimer": "Esta página web no está afiliada con Scratch, el Equipo de Scratch o la Fundación de Scratch.",
+        "disclaimer": "2D Cure no está afiliado con Scratch, el Equipo de Scratch o la Fundación de Scratch.",
         "errorMessage": "Mensaje: {error}",
         "importingInterface": "Cargando opciones...",
         "networkError": "No se ha podido descargar {url}. Asegúrese de estar conectado a Internet e intente deshabilitar cualquier extensión de navegador.",

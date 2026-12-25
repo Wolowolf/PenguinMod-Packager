@@ -12,8 +12,7 @@
   import {isSupported, isSafari, isStandalone, version} from './environment';
   import {
     APP_NAME,
-    ACCENT_COLOR,
-    WEBSITE
+    ACCENT_COLOR
   } from '../packager/brand';
 
   let projectData;
@@ -227,9 +226,6 @@
       {#if version}
         <p class="version">
           {version}
-          {#if isStandalone}
-            - <a href={WEBSITE}>{WEBSITE}</a>
-          {/if}
         </p>
       {/if}
       <p>{$_('p4.description1')}</p>

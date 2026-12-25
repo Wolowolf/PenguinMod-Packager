@@ -84,7 +84,7 @@
         "browserNotSupported": "Браузер не поддерживается",
         "browserNotSupportedDescription": "Пожалуйста, обновите Ваш браузер.",
         "close": "Закрыть",
-        "disclaimer": "Этот сайт не связан со Scratch, Командой Scratch или Фондом Scratch.",
+        "disclaimer": "2D Cure не связан со Scratch, Командой Scratch или Фондом Scratch.",
         "error": "Ошибка",
         "errorMessage": "Сообщение: {error}",
         "importingInterface": "Загрузка настроек...",

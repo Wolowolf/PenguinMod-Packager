@@ -86,7 +86,7 @@
         "browserNotSupported": "Tarayıcı desteklenmiyor",
         "browserNotSupportedDescription": "Lütfen tarayıcınızı güncelleyin.",
         "close": "Kapat",
-        "disclaimer": "Bu site Scratch, Scratch Takımı veya Vakfı tarafından desteklenmemektedir.",
+        "disclaimer": "2D Cure, Scratch, Scratch Takımı veya Vakfı tarafından desteklenmemektedir.",
         "error": "Hata",
         "errorMessage": "Mesaj: {error}",
         "importingInterface": "Seçenekler yükleniyor...",

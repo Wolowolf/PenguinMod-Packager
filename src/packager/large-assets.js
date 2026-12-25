@@ -16,7 +16,7 @@
 // It only has the Windows 64-bit Electron zip (the one target that needs a download, section 27),
 // downloaded once from the app's own GitHub release (its app/packager-electron.json).
 const externalFile = (name) => [
-  `https://studio.penguinmod.com/__packager-electron__/${name}`
+  `/__packager-electron__/${name}`
 ];
 
 const relativeScaffolding = (name) => `scaffolding/${name}`;

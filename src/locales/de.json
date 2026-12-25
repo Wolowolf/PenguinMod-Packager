@@ -84,7 +84,7 @@
         "browserNotSupported": "Dein Browser wird nicht unterstützt.",
         "browserNotSupportedDescription": "Bitte aktualisiere deinen Brower.",
         "close": "Schließen",
-        "disclaimer": "Diese Seite ist nicht mit Scratch, dem Scratch Team oder der Scratch-Stiftung verbunden.",
+        "disclaimer": "2D Cure ist nicht mit Scratch, dem Scratch Team oder der Scratch-Stiftung verbunden.",
         "error": "Fehler",
         "errorMessage": "Nachricht: {error}",
         "importingInterface": "Einstellungen werden geladen...",

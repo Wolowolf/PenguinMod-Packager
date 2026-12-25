@@ -86,7 +86,7 @@
         "browserNotSupported": "ブラウザはサポートしていません",
         "browserNotSupportedDescription": "お使いのブラウザをアップデートしてください。",
         "close": "閉じる",
-        "disclaimer": "このウェブサイトはScratch、Scratch Team、Scratch財団と提携していません。",
+        "disclaimer": "2D CureはScratch、Scratch Team、Scratch財団と提携していません。",
         "error": "エラー",
         "errorMessage": "メッセージ: {error}",
         "importingInterface": "オプションを読み込み中…",

@@ -84,7 +84,7 @@
         "browserNotSupported": "Nettleseren støttes ikke",
         "browserNotSupportedDescription": "Vennligst oppdater nettleseren din.",
         "close": "Lukk",
-        "disclaimer": "Dette nettstedet er ikke tilknyttet Scratch, Scratch Team eller Scratch Foundation.",
+        "disclaimer": "2D Cure er ikke tilknyttet Scratch, Scratch Team eller Scratch Foundation.",
         "error": "Feil",
         "errorMessage": "Melding: {error}",
         "importingInterface": "Laster inn alternativer...",
