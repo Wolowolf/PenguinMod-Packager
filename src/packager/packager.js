@@ -1317,11 +1317,6 @@ cd "$(dirname "$0")"
     return `vm.setTurboMode(${this.options.turbo});
       if (vm.setInterpolation) vm.setInterpolation(${this.options.interpolation});
       if (vm.setFramerate) vm.setFramerate(${this.options.framerate});
-      if (vm.setRuntimeOptions) vm.setRuntimeOptions({
-        miscLimits: ${this.options.miscLimits},
-        maxClones: ${this.options.maxClones},
-        dangerousOptimizations: ${this.options.dangerousOptimizations}
-      });
       if (vm.setCompilerOptions) vm.setCompilerOptions({
         warpTimer: ${this.options.compiler.warpTimer}
       });
@@ -1934,9 +1929,6 @@ Packager.DEFAULT_OPTIONS = () => ({
   turbo: false,
   interpolation: false,
   framerate: 30,
-  maxClones: 300,
-  miscLimits: true,
-  dangerousOptimizations: false,
   stageWidth: 480,
   stageHeight: 360,
   resizeMode: 'preserve-ratio',

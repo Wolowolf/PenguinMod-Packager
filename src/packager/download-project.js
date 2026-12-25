@@ -5,7 +5,7 @@ import { readAsURL } from "../common/readers";
 
 const unknownAnalysis = () => ({
     stageVariables: [],
-    stageComments: [],
+    settings: {},
     builtInExts: [],
     speech: null,
     dictation: null,
@@ -97,12 +97,11 @@ const analyzeScratch3 = (projectData) => {
             isCloud: !!cloud,
         }),
     );
-    const stageComments = Object.values(stage.comments).map((i) => i.text);
     const builtInExts = projectData.extensions;
     return {
         ...unknownAnalysis(),
         stageVariables,
-        stageComments,
+        settings: projectData.settings || {},
         builtInExts,
         speech: analyzeSpeech(projectData),
         dictation: analyzeDictation(projectData),

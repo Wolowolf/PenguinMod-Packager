@@ -317,10 +317,6 @@ export const applyCompiledTable = (projectData, table, protect) => {
   if (protect) obfuscate(projectData, table);
   else table.sources = table.sources.map(stripSelfLog);
   for (const target of projectData.targets || []) {
-    // a script's "tw stuck" comment is in its compiled code now; the project's settings stay (minify/sb3.js)
-    for (const block of Object.values(target.blocks || {})) {
-      if (block.comment && target.comments) delete target.comments[block.comment];
-    }
     target.blocks = {};
   }
   projectData.pmCompiled = table;

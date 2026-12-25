@@ -2,27 +2,6 @@
 import compress from 'scratch-vm/src/serialization/tw-compress-sb3';
 const {Pool} = compress;
 
-// Desktop fork (section 507): the only comments a game needs, cut down to the line the engine reads. Everything else the
-// creator wrote stays out of the export. Settings: the first stage comment with the mark counts, as in the engine
-// (runtime.js findProjectOptionsComment, web-shared/gamepad-controls.js).
-const SETTINGS = {config: ' // _twconfig_', gamepad: ' // _gamepad_'};
-const STUCK = 'stuck';
-
-const settingsComments = (target) => {
-  const result = {};
-  if (!target.isStage) return result;
-  for (const [id, magic] of Object.entries(SETTINGS)) {
-    const comment = Object.values(target.comments).find((i) => i.text.includes(magic));
-    const line = comment && comment.text.split('\n').find((i) => i.endsWith(magic));
-    if (line) result[id] = {text: line};
-  }
-  return result;
-};
-
-// "tw stuck" on a script (irgen.js readTopBlockComment); applyCompiledTable drops it once the scripts are compiled
-const isStuckComment = (comment) => !!comment && comment.text.split('\n')
-  .some((line) => /^tw\b/.test(line) && line.split(' ').includes('stuck'));
-
 const optimizeSb3Json = (projectData) => {
   // Note: we modify projectData in-place
 
@@ -66,7 +45,6 @@ const optimizeSb3Json = (projectData) => {
   // Use gathered data to optimize the project
   for (const target of projectData.targets) {
     const newBlocks = {};
-    const newComments = settingsComments(target);
 
     for (const [blockId, block] of Object.entries(target.blocks)) {
       newBlocks[blockPool.getNewId(blockId)] = block;
@@ -92,12 +70,7 @@ const optimizeSb3Json = (projectData) => {
       if (!block.shadow) {
         delete block.shadow;
       }
-      if (block.topLevel && isStuckComment(target.comments[block.comment])) {
-        newComments[STUCK] = {text: 'tw stuck'};
-        block.comment = STUCK;
-      } else {
-        delete block.comment;
-      }
+      delete block.comment;
       if (!block.topLevel) {
         delete block.topLevel;
       }
@@ -108,11 +81,12 @@ const optimizeSb3Json = (projectData) => {
     }
 
     target.blocks = newBlocks;
-    target.comments = newComments;
+    delete target.comments; // the creator's notes stay out of the export (section 507)
   }
 
   // Remove unnecessary metadata
   delete projectData.folderColors;
+  delete projectData.categoryOrder;
   if (projectData.meta) {
     delete projectData.meta.agent;
     delete projectData.meta.vm;

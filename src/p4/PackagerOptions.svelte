@@ -25,35 +25,15 @@
   export let projectData;
   export let title;
 
-  // PenguinMod Desktop (Section 68): the packaged project always runs with the settings stored in
-  // it (its VM applies them when it loads), so the packager has no switches for them. Only the
-  // stage size is copied here (the Windows app's window size depends on it); turbo mode starts as
-  // the project has it and can still be changed.
-  const readProjectSettings = () => {
-    const magic = ' // _twconfig_';
-    for (const text of projectData.project.analysis.stageComments) {
-      const line = text.split('\n').find((i) => i.endsWith(magic));
-      if (line) {
-        const json = line.slice(0, -magic.length);
-        const number = (key) => {
-          const match = json.match(new RegExp(`"${key}":\\s*([0-9.]+)`));
-          return match ? +match[1] : 0;
-        };
-        return {
-          width: number('width'),
-          height: number('height'),
-          turbo: /"turbo":\s*true/.test(json)
-        };
-      }
-    }
-    return {width: 0, height: 0, turbo: false};
-  };
-  const projectSettings = readProjectSettings();
+  // The packaged project always runs with the settings stored in it (its VM applies them when it loads), so the
+  // packager has no switches for them (section 68). Only the stage size is copied here (the Windows app's window size
+  // depends on it); turbo mode starts as the project has it and can still be changed.
+  const projectSettings = projectData.project.analysis.settings;
 
   const defaultOptions = Packager.DEFAULT_OPTIONS();
   const projectStageWidth = projectSettings.width || defaultOptions.stageWidth;
   const projectStageHeight = projectSettings.height || defaultOptions.stageHeight;
-  defaultOptions.turbo = projectSettings.turbo;
+  defaultOptions.turbo = !!projectSettings.turbo;
   defaultOptions.projectId = projectData.projectId || `p4-${projectData.uniqueId}`;
   defaultOptions.app.packageName = Packager.getDefaultPackageNameFromFileName(projectData.title);
   defaultOptions.app.windowTitle = Packager.getWindowTitleFromFileName(projectData.title);
@@ -87,7 +67,7 @@
 
   // Remembered or imported options may hold values for the removed runtime options: they always
   // become the defaults, and the stage size always becomes the project's (Section 68).
-  const FIXED_RUNTIME_OPTIONS = ['framerate', 'interpolation', 'maxClones', 'miscLimits', 'dangerousOptimizations', 'resizeMode', 'username'];
+  const FIXED_RUNTIME_OPTIONS = ['framerate', 'interpolation', 'resizeMode', 'username'];
   $: if (
     $options.stageWidth !== projectStageWidth ||
     $options.stageHeight !== projectStageHeight ||
