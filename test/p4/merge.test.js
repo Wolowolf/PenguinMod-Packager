@@ -27,15 +27,15 @@ test('defaults', () => {
     test: ''
   });
   expect(merge({
-    cloudVariables: {
+    group: {
       filter: ['test1', 'test2']
     }
   }, {
-    cloudVariables: {
+    group: {
       filter: []
     }
   })).toStrictEqual({
-    cloudVariables: {
+    group: {
       filter: ['test1', 'test2']
     }
   });

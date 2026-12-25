@@ -11,21 +11,9 @@
         "accentColor": "Dekorační barva (aktivní/podržené řízení, zeptání, kontextové menu)",
         "advancedOptions": "Pokročilé nastavení",
         "advancedSummary": "Pravděpodobně nechcete toto měnit. (Klikněte pro otevření)",
-        "application-linux64": "{type} Aplikace Linux (jen 64-bit)",
-        "application-mac": "{type} Aplikace macOS",
-        "application-win32": "{type} Aplikace Windows (32-bit nebo 64-bit)",
         "application-win64": "{type} Aplikace Windows (jen 64-bit, nedoporučeno)",
         "applicationSettings": "Nastavení aplikace",
         "backgroundColor": "Barva pozadí",
-        "cloudVariables": "Cloudové proměnné",
-        "cloudVariables-custom": "Pokročilé",
-        "cloudVariables-custom-help": "\"Pokročilé\" používá jiný režim pro každé proměnné, takže se některé proměnné můžou synchronizovat s ostatními uživateli, ale například se ostatní proměnné můžou ukládat místně.",
-        "cloudVariables-ignore": "Ignorovat",
-        "cloudVariables-ignore-help": "\"Ignorovat\" považuje cloudové proměnné jako normální proměnné.",
-        "cloudVariables-local": "Ukládat v místním úložišti",
-        "cloudVariables-ws": "Připojit se do serveru cloudových proměň",
-        "cloudVariables-ws-help": "\"Připojit se do serveru cloudových proměň\" synchronizuje proměnné s ostatními uživateli.",
-        "cloudVariablesHost": "Cloudový host",
         "colors": "Barvy",
         "controls": "Řízení",
         "controlsHelp": "Jestliže jsou všechna řízení deaktivována, lišta řízení bude odstraněna. Jestli je aktivována jen plná obrazovka, vždy bude lišta v levým horním rohu, ne v hlavičce řízení.",
@@ -43,7 +31,6 @@
         "loadingScreenImage": "Obrázek obrazovky načítání",
         "loadingScreenText": "Text obrazovky načítání",
         "loadingScreenTextPlaceholder": "(Nic)",
-        "mode": "Režim",
         "noCursor": "Žádný kurzor",
         "normalCursor": "Normální kurzor",
         "otherEnvironments": "Jiné prostředí (Klikněte pro otevření)",
@@ -62,7 +49,6 @@
         "showStop": "Ukazovat tlačítko stopky v řízení",
         "sizeNormal": "Zobrazit na normální velikosti",
         "sizeStretch": "Vyplnit obrazovku",
-        "specialCloudBehaviors": "Speciální cloudové proměnné se chovají jako HTMLifier",
         "turbo": "Režim turb",
         "warpTimer": "Warp časovač",
         "zip": "Zip (ideální pro stránky)",
@@ -70,16 +56,11 @@
     },
     "p4": {
         "close": "Zavřít",
-        "description3": "Nahlašte chyby, dejte zpětnou vazbu, a navrhněte nápady {onScratch} nebo {onGitHub}.",
         "error": "Chyba",
-        "errorMessage": "Zpráva: {error}",
-        "feedback": "Zpětná vazba",
-        "reportBug": "Nahlásit chybu",
-        "sourceCode": "Zdrojový kód"
+        "errorMessage": "Zpráva: {error}"
     },
     "progress": {
-        "compressingProject": "Komprimuji projekt",
-        "packagingProject": "Balím projekt"
+        "compressingProject": "Komprimuji projekt"
     },
     "reset": {
         "reset": "Obnovit"

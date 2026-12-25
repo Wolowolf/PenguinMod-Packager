@@ -3,15 +3,8 @@
     "description1": {
       "string": "Converts PenguinMod projects into HTML files, zip archives, or executable programs for Windows."
     },
-    "description3": {
-      "string": "Report bugs, give feedback, and suggest ideas {onScratch} or {onGitHub}."
-    },
     "disclaimer": {
       "string": "This site is not affiliated with Scratch, the Scratch Team, or the Scratch Foundation."
-    },
-    "description3-on": {
-      "string": "on {brand}",
-      "context": "Used in the context 'Report bugs on Scratch'."
     },
     "error": {
       "string": "Error"
@@ -49,19 +42,6 @@
     "unknownImportError": {
       "string": "Something went wrong. Please refresh and try again.",
       "description": "Appears when an unknown error happens while downloading additional UI scripts."
-    },
-    "reportBug": {
-      "string": "Report Bug"
-    },
-    "feedback": {
-      "string": "Feedback"
-    },
-    "sourceCode": {
-      "string": "Source Code"
-    },
-    "donate": {
-      "string": "Donate",
-      "context": "Link to donation page"
     }
   },
   "progress": {
@@ -79,9 +59,6 @@
     },
     "compressingProject": {
       "string": "Compressing project"
-    },
-    "packagingProject": {
-      "string": "Packaging project"
     },
     "loadingLargeAsset": {
       "string": "Downloading {thing}",
@@ -227,46 +204,6 @@
     "gamepad": {
       "string": "Support USB or Bluetooth gamepads/controllers"
     },
-    "cloudVariables": {
-      "string": "Cloud Variables",
-      "context": "Cloud variables section header"
-    },
-    "noCloudVariables": {
-      "string": "This project does not contain cloud variables.",
-      "context": "Message that appears when the project contain no cloud variables."
-    },
-    "mode": {
-      "string": "Mode",
-      "context": "Label to choose how to handle cloud variables"
-    },
-    "cloudVariablesHost": {
-      "string": "Cloud host",
-      "context": "Option to use configure which cloud variable server to connect to"
-    },
-    "cloudVariables-ws": {
-      "string": "Connect to cloud variable server"
-    },
-    "cloudVariables-ws-help": {
-      "string": "\"Connect to cloud variable server\" syncs variables with other users."
-    },
-    "cloudVariables-local": {
-      "string": "Store in local storage"
-    },
-    "cloudVariables-local-help": {
-      "string": "\"Store in local storage\" stores variables on each user's computer and restores them when the project is opened. If a user has multiple windows/tabs of the project open, changes will sync between those windows."
-    },
-    "cloudVariables-ignore": {
-      "string": "Ignore"
-    },
-    "cloudVariables-ignore-help": {
-      "string": "\"Ignore\" treats cloud variables like normal variables."
-    },
-    "cloudVariables-custom": {
-      "string": "Advanced"
-    },
-    "cloudVariables-custom-help": {
-      "string": "\"Advanced\" uses a different mode for each variable, so some variables can sync with other users but others can be stored locally, for example."
-    },
     "advancedOptions": {
       "string": "Advanced Options"
     },
@@ -274,28 +211,8 @@
       "string": "You probably don't want to change these. (Click to open)",
       "context": "Text that can be clicked to expand the advanced options section."
     },
-    "specialCloudBehaviors": {
-      "string": "Special cloud variable behaviors like HTMLifier",
-      "context": "Do not translate 'HTMLifier'"
-    },
-    "unsafeCloudBehaviors": {
-      "string": "Additional unsafe special cloud behaviors"
-    },
-    "unsafeCloudBehaviorsWarning": {
-      "string": "Unsafe cloud behaviors allows the packaged project to execute arbitrary code outside of the \"sandbox\" that projects are typically executed in. Depending on the environment you're packaging for, this grants projects full control over your computer, including the ability to install viruses. If you do not trust the project you're packaging, please turn off this option.",
-      "context": "Warning that appears when unsafe cloud behaviors is enabled."
-    },
-    "implicitCloudHint": {
-      "string": "Tip: Any variable with a name starting with \"{cloud}\" will be converted to a cloud variable regardless of whether it was marked as one."
-    },
     "warpTimer": {
       "string": "Warp Timer"
-    },
-    "projectId": {
-      "string": "Project ID"
-    },
-    "projectIdHelp": {
-      "string": "Project ID is used when connecting to a cloud variable server and storing local cloud variables. It can contain more than just numbers."
     },
     "packagedRuntime": {
       "string": "Remove raw asset data after loading to save RAM",
@@ -322,33 +239,9 @@
     "zip-one-asset": {
       "string": "Zip, combine assets into single file (not recommended)"
     },
-    "application-win32": {
-      "string": "{type} Windows application (32-bit or 64-bit)",
-      "context": "type will become something like 'NW.js' or 'Electron'. Do not translate 'Windows'."
-    },
     "application-win64": {
       "string": "{type} Windows application (64-bit)",
       "context": "type will become something like 'NW.js' or 'Electron'. Do not translate 'Windows'."
-    },
-    "application-win-arm": {
-      "string": "{type} Windows application for ARM",
-      "context": "type will become something like 'NW.js' or 'Electron'. Do not translate 'Windows' or 'ARM'."
-    },
-    "application-mac": {
-      "string": "{type} macOS application",
-      "context": "type will become something like 'NW.js' or 'Electron'. Do not translate 'macOS'."
-    },
-    "application-linux64": {
-      "string": "{type} Linux application (64-bit only)",
-      "context": "type will become something like 'NW.js' or 'Electron'. Do not translate 'Linux'."
-    },
-    "application-linux-arm32": {
-      "string": "{type} Linux application for ARM (32-bit)",
-      "context": "type will become something like 'NW.js' or 'Electron'. Do not translate 'Linux' or 'ARM'."
-    },
-    "application-linux-arm64": {
-      "string": "{type} Linux application for ARM (64-bit)",
-      "context": "type will become something like 'NW.js' or 'Electron'. Do not translate 'Linux' or 'ARM'."
     },
     "otherEnvironments": {
       "string": "Other environments (Click to open)",

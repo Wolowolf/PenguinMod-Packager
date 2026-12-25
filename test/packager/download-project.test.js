@@ -10,28 +10,7 @@ const readTestProject = (name) => {
 test('sb3', async () => {
   const project = await downloadProject(readTestProject('no-music.sb3'), () => {});
   expect(project.type).toBe('sb3');
-  expect(project.analysis.stageVariables).toEqual([
-    {
-      name: 'my variable',
-      isCloud: false
-    },
-    {
-      name: '☁ Cloud variable',
-      isCloud: true
-    }
-  ]);
   expect(project.analysis.extensions).toStrictEqual([]);
-});
-
-test('sb3 with implied cloud variables', async () => {
-  const project = await downloadProject(readTestProject('implied-cloud-variables.sb3'), () => {});
-  expect(project.type).toBe('sb3');
-  expect(project.analysis.stageVariables).toEqual([
-    {
-      name: '☁ Implied',
-      isCloud: true
-    }
-  ]);
 });
 
 test('sb3 with comments', async () => {
@@ -44,16 +23,6 @@ test('sb2', async () => {
   const project = await downloadProject(readTestProject('no-music.sb2'), () => {});
   expect(project.arrayBuffer.byteLength).toBe(6259);
   expect(project.type).toBe('blob');
-  expect(project.analysis.stageVariables).toEqual([
-    {
-      name: '☁ Variable',
-      isCloud: true
-    },
-    {
-      name: 'Variable 2',
-      isCloud: false
-    }
-  ]);
   expect(project.analysis.extensions).toStrictEqual([]);
 });
 

@@ -368,18 +368,18 @@ const renameVariables = (projectData, pool, customCode) => {
   for (const target of projectData.targets) {
     for (const [id, variable] of Object.entries(target.variables || {})) {
       ids.add(id);
-      names.push({name: String(variable[0]), cloud: variable[2] === true});
+      names.push(String(variable[0]));
     }
     for (const [id, list] of Object.entries(target.lists || {})) {
       ids.add(id);
-      names.push({name: String(list[0]), cloud: false});
+      names.push(String(list[0]));
     }
   }
 
   // names players can see or the engine reads as something else
   const kept = new Set(OF_PROPERTIES);
-  for (const {name, cloud} of names) {
-    if (cloud || name.startsWith('☁') || quotedIn(customCode, name)) kept.add(name);
+  for (const name of names) {
+    if (quotedIn(customCode, name)) kept.add(name);
   }
   for (const monitor of projectData.monitors || []) {
     const params = monitor.params || {};

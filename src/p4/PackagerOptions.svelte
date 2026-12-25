@@ -34,7 +34,6 @@
   const projectStageWidth = projectSettings.width || defaultOptions.stageWidth;
   const projectStageHeight = projectSettings.height || defaultOptions.stageHeight;
   defaultOptions.turbo = !!projectSettings.turbo;
-  defaultOptions.projectId = projectData.projectId || `p4-${projectData.uniqueId}`;
   defaultOptions.app.packageName = Packager.getDefaultPackageNameFromFileName(projectData.title);
   defaultOptions.app.windowTitle = Packager.getWindowTitleFromFileName(projectData.title);
   const options = writablePersistentStore(`PackagerOptions.${projectData.uniqueId}`, defaultOptions);
@@ -67,7 +66,7 @@
 
   // Remembered or imported options may hold values for the removed runtime options: they always
   // become the defaults, and the stage size always becomes the project's (Section 68).
-  const FIXED_RUNTIME_OPTIONS = ['framerate', 'interpolation', 'resizeMode', 'username'];
+  const FIXED_RUNTIME_OPTIONS = ['framerate', 'interpolation', 'resizeMode'];
   $: if (
     $options.stageWidth !== projectStageWidth ||
     $options.stageHeight !== projectStageHeight ||
@@ -123,7 +122,6 @@
     $options.compiler.warpTimer !== defaultOptions.compiler.warpTimer ||
     $options.custom.css !== '' ||
     $options.custom.js !== '' ||
-    $options.projectId !== defaultOptions.projectId ||
     $options.packagedRuntime !== defaultOptions.packagedRuntime ||
     $options.maxTextureDimension !== defaultOptions.maxTextureDimension ||
     $options.backdropBake !== defaultOptions.backdropBake ||
@@ -572,16 +570,12 @@
   </div>
 </Section>
 
-<!-- PenguinMod Desktop (Section 30): no "Cloud Variables" section (packaged projects have no cloud
-     variables: they work like normal variables). -->
-
 <Section
   accent="#FF6680"
   reset={() => {
     resetOptions([
       'compiler',
       'custom',
-      'projectId',
       'maxTextureDimension'
     ]);
   }}
@@ -606,12 +600,6 @@
         {$_('options.customJS')}
         <textarea bind:value={$options.custom.js}></textarea>
       </label>
-
-      <label class="option">
-        {$_('options.projectId')}
-        <input type="text" bind:value={$options.projectId}>
-      </label>
-      <p>{$_('options.projectIdHelp')}</p>
 
       <label class="option">
         <input type="checkbox" bind:checked={$options.packagedRuntime} />

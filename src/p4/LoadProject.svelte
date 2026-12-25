@@ -30,7 +30,6 @@
     task.setProgressText($_('progress.compressingProject'));
     const project = await (await loadProject.fromFile(file, progressCallback)).promise;
     return {
-      projectId: null,
       uniqueId: `@${file.name}`,
       title: file.name,
       project

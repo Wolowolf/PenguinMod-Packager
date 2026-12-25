@@ -19,11 +19,6 @@
         "automaticallyCenter": "Centrer automatiquement",
         "backgroundColor": "Couleur d'arrière-plan",
         "closeWhenStopped": "Fermer la fenêtre quand le projet s'arrête",
-        "cloudVariables": "Variables globales (Cloud)",
-        "cloudVariables-custom": "Avancé",
-        "cloudVariables-ignore": "Ignorer",
-        "cloudVariables-ws": "Connexion au serveur de variables globales (Cloud).",
-        "cloudVariablesHost": "Serveur Cloud",
         "colors": "Couleurs",
         "controls": "Commandes",
         "cursorCenter": "Centre du curseur : ",
@@ -61,21 +56,15 @@
         "browserNotSupported": "Navigateur non supporté",
         "browserNotSupportedDescription": "Mettez à jour votre navigateur.",
         "close": "Fermer",
-        "description3": "Rapportez des bugs, envoyez votre avis ou suggérer vos idées {onScratch} ou {onGitHub}.",
-        "donate": "Faire un don",
         "error": "Erreur",
         "errorMessage": "Message : {error}",
-        "feedback": "Envoyer des commentaires",
         "importingInterface": "Chargement des options...",
         "networkError": "Impossible de télécharger {url}. Assurez-vous d'être connecté à Internet et essayez de désactiver toutes les extensions de votre navigateur.",
-        "reportBug": "Rapporter des bugs",
-        "sourceCode": "Code source",
         "unknownImportError": "Quelque chose s'est mal passé. Rafraîchissez la page et réessayez."
     },
     "progress": {
         "compressingProject": "Compression du projet",
-        "loadingLargeAsset": "Téléchargement {thing}",
-        "packagingProject": "Compilation du projet"
+        "loadingLargeAsset": "Téléchargement {thing}"
     },
     "reset": {
         "confirmAll": "Êtes vous sûr de vouloir reinitialiser TOUS les paramètres ? Cela ne peut pas être annulé.",

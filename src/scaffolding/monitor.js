@@ -34,8 +34,6 @@ class Monitor {
       label = this.parent.getMessage('var-y');
     } else if (this.opcode === 'motion_direction') {
       label = this.parent.getMessage('var-direction');
-    } else if (this.opcode === 'sensing_username') {
-      label = this.parent.getMessage('var-username');
     } else if (this.opcode === 'looks_costumenumbername') {
       if (this.params.NUMBER_NAME === 'number') {
         label = this.parent.getMessage('var-costume-number');
@@ -205,10 +203,6 @@ class VariableMonitor extends Monitor {
   setVariableValue (value) {
     const variable = this.getVmVariable();
     variable.value = value;
-    if (variable.isCloud) {
-      const runtime = this.parent.vm.runtime;
-      runtime.ioDevices.cloud.requestUpdateVariable(variable.name, variable.value);
-    }
     this._value = value;
     this.valueElement.textContent = value;
   }

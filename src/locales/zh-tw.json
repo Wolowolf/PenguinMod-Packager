@@ -11,22 +11,10 @@
         "accentColor": "主題色（按鈕背景、詢問框、右鍵選單等）",
         "advancedOptions": "進階選項",
         "advancedSummary": "正常來說，你不會想要、也不需更改這些（點擊以展開）。",
-        "application-linux64": "{type} Linux 應用程式（僅 64 位）",
-        "application-mac": "{type} macOS 應用程式",
-        "application-win32": "{type} Windows 應用程式（32 位或 64 位）",
         "application-win64": "{type} Windows 應用程式（僅 64 位，不推薦）",
         "applicationSettings": "應用程式選項",
         "autoplay": "直接開始程序而不顯示一個大綠旗",
         "backgroundColor": "背景色",
-        "cloudVariables": "雲端變數",
-        "cloudVariables-custom": "個別更改",
-        "cloudVariables-custom-help": "個別更改⸺個別更改運行方式。",
-        "cloudVariables-ignore": "忽略",
-        "cloudVariables-ignore-help": "忽略⸺以普通變數方式運行。",
-        "cloudVariables-local": "存儲在本機",
-        "cloudVariables-ws": "連接到雲端變數主機",
-        "cloudVariables-ws-help": "連接到雲端變數主機⸺與其他玩家同步。",
-        "cloudVariablesHost": "雲端變數主機：",
         "colors": "顏色",
         "controls": "控制欄",
         "controlsHelp": "若全部隱藏，控制欄不會顯示。\n若僅全螢幕按鈕顯示，它會被置於螢幕右上方，控制欄同樣不會顯示。",
@@ -46,7 +34,6 @@
         "loadingScreenImage": "載入畫面圖片",
         "loadingScreenText": "載入畫面文字",
         "loadingScreenTextPlaceholder": "（無）",
-        "mode": "模式：",
         "monitors": "監視器",
         "noCursor": "隱藏指標",
         "normalCursor": "顯示指標",
@@ -59,7 +46,6 @@
         "playerOptions": "介面設定",
         "pointerlock": "鎖定指標",
         "preview": "預覽",
-        "projectId": "作品ID",
         "runtimeOptions": "運行選項",
         "showFlag": "在控制欄顯示綠旗",
         "showFullscreen": "全螢幕按鈕",
@@ -78,13 +64,9 @@
     },
     "p4": {
         "close": "關閉",
-        "description3": "在 {onScratch} 或 {onGitHub} 上回報錯誤、給予回饋或提出建議。",
         "error": "錯誤",
         "errorMessage": "訊息：{error}",
-        "feedback": "回饋",
-        "refresh": "重新整理",
-        "reportBug": "回報錯誤",
-        "sourceCode": "原始碼"
+        "refresh": "重新整理"
     },
     "preview": {
         "loading": "預覽加載中"
@@ -92,8 +74,7 @@
     "progress": {
         "compressingProject": "壓縮專案中……",
         "loadingLargeAsset": "下載中{thing}",
-        "loadingScripts": "腳本下載中",
-        "packagingProject": "封裝專案中……"
+        "loadingScripts": "腳本下載中"
     },
     "reset": {
         "confirm": "你確定要重設這些設定嗎？這不能被撤銷。",

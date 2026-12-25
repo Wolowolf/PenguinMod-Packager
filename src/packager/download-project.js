@@ -4,7 +4,6 @@ import exampleFile from "scratch-vm/src/util/example-file";
 import { readAsURL } from "../common/readers";
 
 const unknownAnalysis = () => ({
-    stageVariables: [],
     settings: {},
     builtInExts: [],
     speech: null,
@@ -91,16 +90,9 @@ const analyzeScratch3 = (projectData) => {
     if (!stage || !stage.isStage) {
         throw new Error("Project does not have stage");
     }
-    const stageVariables = Object.values(stage.variables).map(
-        ([name, _value, cloud]) => ({
-            name,
-            isCloud: !!cloud,
-        }),
-    );
     const builtInExts = projectData.extensions;
     return {
         ...unknownAnalysis(),
-        stageVariables,
         settings: projectData.settings || {},
         builtInExts,
         speech: analyzeSpeech(projectData),
@@ -109,48 +101,6 @@ const analyzeScratch3 = (projectData) => {
 };
 
 const mutateScratch3InPlace = (projectData) => {
-    const makeImpliedCloudVariables = (projectData) => {
-        const stage = projectData.targets.find((i) => i.isStage);
-        if (stage) {
-            for (const variable of Object.values(stage.variables)) {
-                const name = variable[0];
-                if (name.startsWith("☁")) {
-                    variable[2] = true;
-                }
-            }
-        }
-    };
-
-    const disableNonsenseCloudVariables = (projectData) => {
-        const DISABLE_CLOUD_VARIABLES = [
-            // The "original" Sprunki project includes a cloud variable presumably used to detect who
-            // clicked on the report button. That seems like a Scratch community guidelines violation but
-            // that's not our job to enforce. This affects us because these games are very popular and
-            // create thousands of unnecessary concurrent cloud variable connections for a feature that
-            // can't work because there is no report button to click on.
-            "☁ potential reporters",
-        ];
-
-        // I want a more general solution here that automatically disables all unused cloud variables,
-        // but making that work in the presence of various unknown extensions seems non-trivial.
-
-        const stage = projectData.targets.find((i) => i.isStage);
-        if (stage) {
-            for (const variable of Object.values(stage.variables)) {
-                // variable is [name, value, isCloud]
-                if (
-                    variable[2] &&
-                    DISABLE_CLOUD_VARIABLES.includes(variable[0])
-                ) {
-                    variable[2] = false;
-                }
-            }
-        }
-    };
-
-    // Order matters -- check for implied cloud variables before disabling some of them.
-    makeImpliedCloudVariables(projectData);
-    disableNonsenseCloudVariables(projectData);
     optimizeSb3Json(projectData);
 };
 

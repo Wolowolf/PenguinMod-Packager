@@ -364,9 +364,6 @@ class Scaffolding extends EventTarget {
     if (this.vm.setStageSize) {
       this.vm.setStageSize(this.width, this.height);
     }
-    if (this.vm.runtime.cloudOptions) {
-      this.vm.runtime.cloudOptions.limit = Infinity;
-    }
     // TODO: remove when https://github.com/TurboWarp/packager/issues/213 is fixed
     this.vm.on('STAGE_SIZE_CHANGED', (width, height) => {
       if (this.width !== width || this.height !== height) {
@@ -489,7 +486,6 @@ class Scaffolding extends EventTarget {
     return (this.withCompiler ? compilerParts.load() : Promise.resolve())
       .then(() => this.vm.loadProject(data))
       .then(() => {
-        // PenguinMod Desktop (Section 30): no cloud provider, so cloud variables work like normal ones.
         this.renderer.draw();
         // Render again after a short delay because some costumes are loaded async
         setTimeout(() => {
@@ -500,13 +496,6 @@ class Scaffolding extends EventTarget {
           this._connectPeripherals();
         }
       });
-  }
-
-  setUsername (username) {
-    this._username = username;
-    this.vm.postIOData('userData', {
-      username
-    });
   }
 
   addControlButton({element, where}) {

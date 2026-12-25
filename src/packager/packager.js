@@ -126,7 +126,7 @@ const generateChromiumLicenseHTML = (licenses) => {
   return `${style}${pretext}${convertedLicenses.join('\n')}`;
 };
 
-// Unique identifier for the app. If this changes, things like local cloud variables will be lost.
+// Unique identifier for the app. If this changes, things a game stored on the player's computer will be lost.
 // This should be in reverse-DNS format.
 // https://developer.apple.com/documentation/bundleresources/information_property_list/cfbundleidentifier
 const CFBundleIdentifier = 'CFBundleIdentifier';
@@ -976,7 +976,6 @@ cd "$(dirname "$0")"
     return zip;
   }
 
-  // PenguinMod Desktop (Section 30): no cloud variable providers (cloud server, local storage).
 
   generateFilename (extension) {
     return `${this.options.app.windowTitle}.${extension}`;
@@ -1663,7 +1662,6 @@ cd "$(dirname "$0")"
       setProgress(${PROGRESS_LOADED_SCRIPTS});
 
       ${this.generateScaffoldingSetup(withCompiler)}
-      scaffolding.setUsername(${JSON.stringify(this.options.username)}.replace(/#/g, () => Math.floor(Math.random() * 10)));
       scaffolding.setAccentColor(${JSON.stringify(this.options.appearance.accent)});
 
       ${this.options.controls.greenFlag.enabled ? `
@@ -1933,10 +1931,8 @@ Packager.DEFAULT_OPTIONS = () => ({
   stageHeight: 360,
   resizeMode: 'preserve-ratio',
   autoplay: false,
-  username: 'player####',
   closeWhenStopped: false,
   askBeforeClosing: false,
-  projectId: '',
   custom: {
     css: '',
     js: ''

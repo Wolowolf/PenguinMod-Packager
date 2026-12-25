@@ -60,7 +60,7 @@ test('does not serialize blobs', () => {
 
 test('deep', () => {
   expect(serialize({
-    cloud: {
+    group: {
       test: {
         a: 2
       },
@@ -68,14 +68,14 @@ test('deep', () => {
     },
     c: '3'
   }, {
-    cloud: {
+    group: {
       test: {
         a: 3,
         z: 9
       }
     }
   })).toStrictEqual({
-    cloud: {
+    group: {
       test: {
         a: 2
       }
