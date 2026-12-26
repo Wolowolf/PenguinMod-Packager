@@ -81,41 +81,12 @@ const literalValue = (literal, quote) => {
   }
 };
 
-// Part 5: cut the `console.log("<the whole script>")` that the compiler writes into every script's catch block. It is
-// a plaintext copy of the script's own source — the single biggest readable-string leak — and runs only on an error,
-// so removing it changes nothing a running game can observe.
-const stripSelfLog = (src) => {
-  const anchor = 'pmRetired) return;';
-  const a = src.indexOf(anchor);
-  if (a === -1) return src;
-  let p = nextSig(src, a + anchor.length);
-  if (!src.startsWith('console.log(', p)) return src;
-  let q = nextSig(src, p + 'console.log('.length);
-  const quote = src[q];
-  if (quote !== '"' && quote !== "'") return src;
-  let j = q + 1;
-  while (j < src.length) {
-    const d = src[j];
-    if (d === '\\') { j += 2; continue; }
-    if (d === quote) break;
-    j++;
-  }
-  let r = nextSig(src, j + 1);
-  if (src[r] !== ')') return src;
-  r = nextSig(src, r + 1);
-  if (src[r] !== ';') return src;
-  r++;
-  if (src[r] === '\n') r++;
-  return src.slice(0, p) + src.slice(r);
-};
-
-// Part 4 + 5: rewrite one factory source. Every string literal becomes an index into a lookup array `_o` that is
+// Part 4: rewrite one factory source. Every string literal becomes an index into a lookup array `_o` that is
 // decoded once, at eval time, by an IIFE wrapped around the factory — so the decode never runs per frame; only the
-// array index does. Comments are dropped, whitespace collapses to single spaces, and the self-log line is cut.
+// array index does. Comments are dropped, whitespace collapses to single spaces.
 // The encoding is a per-export rolling XOR: enough to defeat a casual reader of the (already whole-blob-encrypted,
 // section 407) compiled table, cheap to undo in one pass.
 const obfuscateSource = (src, key) => {
-  src = stripSelfLog(src);
   let out = '';
   const pool = new Map();
   const enc = [];
@@ -315,7 +286,6 @@ export const applyCompiledTable = (projectData, table, protect) => {
     }
   }
   if (protect) obfuscate(projectData, table);
-  else table.sources = table.sources.map(stripSelfLog);
   for (const target of projectData.targets || []) {
     target.blocks = {};
   }
